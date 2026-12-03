@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Космическая шахта</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="links.js"></script>
+<style>
+  :root { --bg:#0b0f24; --card:#161b3a; --line:#262d5c; --text:#eef1ff; --muted:#9aa3d6; --accent:#6c8bff; --gem:#5ef0ff; --dust:#ffd76a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  html,body { margin:0; height:100%; }
+  body { background:radial-gradient(ellipse at top,#1b2260 0%,var(--bg) 60%) fixed, var(--bg); color:var(--text);
+         font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+  header { padding:16px 16px 8px; text-align:center; }
+  .total { font-size:36px; font-weight:800; letter-spacing:-.5px; }
+  .stats { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:13px; color:var(--muted); }
+  .pill b { color:var(--text); }
+  .pill.dust { border-color:#ffd76a55; cursor:pointer; }
+  .pill.dust b { color:var(--dust); }
+  #boostBar { display:none; margin:8px auto 0; width:fit-content; background:linear-gradient(135deg,#ff7a00,#ff3d6e); border-radius:999px; padding:4px 12px; font-size:13px; font-weight:800; }
+  main { flex:1; overflow-y:auto; padding:8px 16px 16px; }
+  section[hidden] { display:none !important; }
+  #tab-mine { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; }
+  #rock { width:220px; height:220px; border-radius:50%; border:none; cursor:pointer; font-size:105px;
+          transition:transform .08s, background .3s, box-shadow .3s; }
+  #rock:active { transform:scale(.93); }
+  .float { position:fixed; pointer-events:none; font-weight:800; font-size:22px; color:var(--gem); animation:up .9s ease-out forwards; }
+  @keyframes up { to { transform:translateY(-80px); opacity:0; } }
+  h2 { font-size:17px; margin:8px 0 10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin-bottom:10px;
+          display:flex; align-items:center; gap:12px; }
+  .ico { font-size:32px; width:44px; text-align:center; flex-shrink:0; }
+  .info { flex:1; min-width:0; }
+  .name { font-weight:700; }
+  .desc { color:var(--muted); font-size:13px; }
+  .badge { display:inline-block; font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; background:#3ecf8e22; color:#3ecf8e; margin-left:4px; }
+  .btn { border:none; border-radius:12px; padding:10px 14px; font-weight:800; font-size:14px; color:#fff; background:var(--accent); cursor:pointer; white-space:nowrap; }
+  .btn:disabled { opacity:.4; }
+  .btn.dustb { background:#3a3320; color:var(--dust); border:1px solid #ffd76a55; }
+  .btn.star { background:linear-gradient(135deg,#ffb800,#ff7a00); }
+  .btn.big { padding:12px 22px; font-size:15px; }
+  .btn.gift { background:linear-gradient(135deg,#3ecf8e,#1f9e6a); }
+  .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-bottom:10px; }
+  .skin { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center; cursor:pointer; }
+  .skin.on { border-color:var(--gem); box-shadow:0 0 0 1px var(--gem) inset; }
+  .skin .ball { width:52px; height:52px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .skin .p { font-size:12px; color:var(--muted); }
+  .note { color:var(--muted); font-size:12px; text-align:center; margin:4px 0 12px; }
+  nav { display:flex; gap:6px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:#0a0d20ee; border-top:1px solid var(--line); }
+  nav button { flex:1; background:none; border:none; color:var(--muted); font-size:12px; font-weight:700; padding:6px 0; border-radius:12px; cursor:pointer; }
+  nav button .i { font-size:22px; display:block; }
+  nav button.on { color:var(--text); background:var(--card); }
+  #toast { position:fixed; left:50%; top:16px; transform:translate(-50%,-80px); background:#1f2650; border:1px solid var(--line); padding:10px 16px;
+           border-radius:14px; font-weight:700; font-size:14px; transition:transform .3s; z-index:9; max-width:90%; text-align:center; }
+  #toast.show { transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="total">💎 <b id="crystals">0</b></div>
+  <div class="stats">
+    <div class="pill dust" id="dustPill">✨ <b id="dust">0</b></div>
+    <div class="pill">⛏ удар <b id="power">1</b></div>
+    <div class="pill">🤖 <b id="income">0</b>/сек</div>
+  </div>
+  <div id="boostBar"></div>
+</header>
+
+<main>
+  <section id="tab-mine">
+    <button id="rock" aria-label="Копать"></button>
+    <button class="btn big gift" id="daily"></button>
+  </section>
+
+  <section id="tab-up" hidden>
+    <h2>🛠 Улучшения за кристаллы</h2>
+    <div id="upgrades"></div>
+  </section>
+
+  <section id="tab-shop" hidden>
+    <h2>✨ Магазин за звёздную пыль</h2>
+    <div class="card"><div class="ico">⚡</div><div class="info"><div class="name">Ускорение x2</div><div class="desc">Вся добыча в 2 раза больше на 1 час</div></div><button class="btn dustb" id="buyBoost"></button></div>
+    <div class="card"><div class="ico">🏗</div><div class="info"><div class="name">Склад дронов</div><div class="desc" id="offDesc"></div></div><button class="btn dustb" id="buyOffline"></button></div>
+    <h2>🪐 Скины астероида</h2>
+    <div class="skins" id="skins"></div>
+
+    <h2>⭐ Купить звёздную пыль</h2>
+    <div id="packs"></div>
+    <div class="note">Оплата через Telegram Stars. Пыль также даётся бесплатно в ежедневном бонусе 🎁</div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="mine" class="on"><span class="i">🪐</span>Шахта</button>
+  <button data-tab="up"><span class="i">🛠</span>Улучшения</button>
+  <button data-tab="shop"><span class="i">✨</span>Магазин</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+// ================== НАСТРОЙКИ ИГРЫ ==================
+const BOOST_PRICE = 50, BOOST_MS = 3600e3;          // ✨ за ускорение x2 на 1 час
+const OFFLINE_PRICE = 200, OFFLINE_STEP = 8, OFFLINE_MAX = 24;
+const DAILY_DUST = 15, DAILY_CD = 20 * 3600e3;      // бесплатный бонус раз в 20 часов
+const UPG = [ // база цены, рост цены
+  { id: "pick",    ico: "⛏", name: "Кирка",           desc: "+1 к силе удара",          base: 10,  g: 1.30 },
+  { id: "drone",   ico: "🤖", name: "Дрон",            desc: "+1 кристалл в секунду",    base: 15,  g: 1.35 },
+  { id: "station", ico: "🏭", name: "Буровая станция", desc: "+10 кристаллов в секунду", base: 500, g: 1.40 },
+];
+const SKINS = [
+  { id: "stone",  name: "Камень",    price: 0,   e: "🪨", bg: "radial-gradient(circle at 35% 30%,#7b6cff,#3a2f9e 55%,#1a144f)", glow: "#6c5cff" },
+  { id: "lava",   name: "Лава",      price: 150, e: "🌋", bg: "radial-gradient(circle at 35% 30%,#ffb35c,#e0461b 55%,#5a1008)", glow: "#ff5a1f" },
+  { id: "ice",    name: "Лёд",       price: 150, e: "🧊", bg: "radial-gradient(circle at 35% 30%,#d8fbff,#4cc3e8 55%,#0f4a6e)", glow: "#5ee0ff" },
+  { id: "gold",   name: "Золото",    price: 300, e: "🌕", bg: "radial-gradient(circle at 35% 30%,#fff3b0,#f0b400 55%,#6b4a00)", glow: "#ffd23f" },
+  { id: "galaxy", name: "Галактика", price: 500, e: "🌌", bg: "radial-gradient(circle at 35% 30%,#ff8ee0,#7a3cff 50%,#120b3a)", glow: "#c25cff" },
+];
+const PACKS = window.PACKS || [];   // наборы за звёзды — из файла links.js (его создаёт бот)
+
+// ================== TELEGRAM ==================
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0b0f24"); tg.setBackgroundColor("#0b0f24"); } catch (e) {} }
+const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+const haptic = t => { try { tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
+const say = m => (tg && tg.showAlert && tg.initData) ? tg.showAlert(m) : alert(m);
+
+// ================== СОХРАНЕНИЕ ==================
+const SAVE_KEY = "save_v1";
+const DEFAULT = { crystals: 0, dust: 0, pick: 1, drone: 0, station: 0, boostUntil: 0, offline: 8,
+                  skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0 };
+let G = { ...DEFAULT };
+
+function save() {
+  const s = JSON.stringify(G);
+  try { localStorage.setItem(SAVE_KEY, s); } catch (e) {}
+  if (cloud) try { cloud.setItem(SAVE_KEY, s, () => {}); } catch (e) {}
+}
+function load() {
+  return new Promise(res => {
+    const fromLocal = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
+    const use = raw => {
+      try { if (raw) G = { ...DEFAULT, ...JSON.parse(raw) }; } catch (e) {}
+      res();
+    };
+    if (!cloud) return use(fromLocal());
+    try { cloud.getItem(SAVE_KEY, (err, val) => use(!err && val ? val : fromLocal())); }
+    catch (e) { use(fromLocal()); }
+  });
+}
+
+// ================== ЛОГИКА ==================
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString("ru-RU");
+const hm = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ч ${m} мин` : `${m} мин ${s % 60} с`; };
+const boosted = () => G.boostUntil > Date.now();
+const mult = () => boosted() ? 2 : 1;
+const baseIncome = () => G.drone + 10 * G.station;
+const power = () => G.pick * mult();
+const income = () => baseIncome() * mult();
+const price = u => Math.floor(u.base * Math.pow(u.g, u.id === "pick" ? G.pick - 1 : G[u.id]));
+
+// начисляет доход дронов за прошедшее время (и пока игрок был не в игре)
+function collect() {
+  const t = Date.now();
+  const sec = Math.max(0, Math.min((t - G.lastTs) / 1000, G.offline * 3600));
+  const boostSec = Math.max(0, (Math.min(t, G.boostUntil) - (t - sec * 1000)) / 1000);
+  const got = baseIncome() * (sec + boostSec);
+  G.crystals += got;
+  G.lastTs = t;
+  return got;
+}
+
+function toast(text) {
+  const el = $("toast"); el.textContent = text; el.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+// ================== ОТРИСОВКА ==================
+function build() {
+  $("upgrades").innerHTML = UPG.map(u => `
+    <div class="card"><div class="ico">${u.ico}</div>
+      <div class="info"><div class="name">${u.name} · ур. ${u.id === "pick" ? G.pick : G[u.id]}</div><div class="desc">${u.desc}</div></div>
+      <button class="btn" data-up="${u.id}">💎 ${fmt(price(u))}</button></div>`).join("");
+  $("upgrades").querySelectorAll("[data-up]").forEach(b => b.onclick = () => upgrade(b.dataset.up));
+
+  $("skins").innerHTML = SKINS.map(k => {
+    const owned = G.skins.includes(k.id), on = G.skin === k.id;
+    return `<div class="skin ${on ? "on" : ""}" data-skin="${k.id}">
+      <div class="ball" style="background:${k.bg}">${k.e}</div>
+      <div class="name" style="font-size:13px">${k.name}</div>
+      <div class="p">${on ? "выбран" : owned ? "выбрать" : "✨ " + k.price}</div></div>`;
+  }).join("");
+  $("skins").querySelectorAll("[data-skin]").forEach(b => b.onclick = () => pickSkin(b.dataset.skin));
+
+  if (!PACKS.length) {
+    $("packs").innerHTML = `<div class="note">Магазин скоро откроется ⭐</div>`;
+  } else {
+    const rate = PACKS[0].dust / PACKS[0].stars;
+    $("packs").innerHTML = PACKS.map(p => {
+      const bonus = Math.round((p.dust / p.stars / rate - 1) * 100);
+      return `<div class="card"><div class="ico">${p.emoji}</div>
+        <div class="info"><div class="name">${p.name}${bonus > 0 ? `<span class="badge">+${bonus}%</span>` : ""}</div>
+        <div class="desc">${fmt(p.dust)} ✨ звёздной пыли</div></div>
+        <button class="btn star" data-pack="${p.id}">⭐ ${p.stars}</button></div>`;
+    }).join("");
+    $("packs").querySelectorAll("[data-pack]").forEach(b => b.onclick = () => buyPack(PACKS.find(p => p.id === b.dataset.pack)));
+  }
+
+  const look = SKINS.find(k => k.id === G.skin) || SKINS[0];
+  $("rock").textContent = look.e;
+  $("rock").style.background = look.bg;
+  $("rock").style.boxShadow = `0 0 60px ${look.glow}88, inset 0 -12px 30px #0006`;
+
+  const maxed = G.offline >= OFFLINE_MAX;
+  $("buyBoost").textContent = "✨ " + BOOST_PRICE;
+  $("offDesc").textContent = `Дроны копают без тебя: ${G.offline} ч` + (maxed ? " (максимум)" : ` → ${G.offline + OFFLINE_STEP} ч`);
+  $("buyOffline").textContent = maxed ? "Макс." : "✨ " + OFFLINE_PRICE;
+}
+
+function render() {
+  $("crystals").textContent = fmt(G.crystals);
+  $("dust").textContent = fmt(G.dust);
+  $("power").textContent = fmt(power());
+  $("income").textContent = fmt(income());
+  document.querySelectorAll("[data-up]").forEach(b => b.disabled = G.crystals < price(UPG.find(u => u.id === b.dataset.up)));
+  $("buyBoost").disabled = G.dust < BOOST_PRICE;
+  $("buyOffline").disabled = G.offline >= OFFLINE_MAX || G.dust < OFFLINE_PRICE;
+  const left = G.boostUntil - Date.now();
+  $("boostBar").style.display = left > 0 ? "block" : "none";
+  if (left > 0) $("boostBar").textContent = "⚡ x2 ещё " + hm(left);
+  const dl = G.lastDaily + DAILY_CD - Date.now();
+  $("daily").disabled = dl > 0;
+  $("daily").textContent = dl > 0 ? "🎁 Бонус через " + hm(dl) : `🎁 Забрать бонус (+${DAILY_DUST} ✨)`;
+}
+
+function update() { build(); render(); save(); }
+
+// ================== ДЕЙСТВИЯ ==================
+$("rock").addEventListener("pointerdown", e => {
+  G.crystals += power(); render(); haptic("light");
+  const f = document.createElement("div");
+  f.className = "float"; f.textContent = "+" + fmt(power());
+  f.style.left = (e.clientX - 20) + "px"; f.style.top = (e.clientY - 30) + "px";
+  document.body.appendChild(f); setTimeout(() => f.remove(), 900);
+});
+
+function upgrade(id) {
+  const u = UPG.find(x => x.id === id), p = price(u);
+  if (G.crystals < p) return say("Не хватает кристаллов 💎");
+  G.crystals -= p; G[id]++; haptic("medium"); update();
+}
+
+$("daily").onclick = () => {
+  if (Date.now() - G.lastDaily < DAILY_CD) return;
+  const bonus = Math.max(200, baseIncome() * 600);
+  G.lastDaily = Date.now(); G.dust += DAILY_DUST; G.crystals += bonus;
+  toast(`🎁 +${DAILY_DUST} ✨ и +${fmt(bonus)} 💎`); haptic("medium"); update();
+};
+
+$("buyBoost").onclick = () => {
+  if (G.dust < BOOST_PRICE) return say("Не хватает звёздной пыли ✨");
+  collect(); G.dust -= BOOST_PRICE;
+  G.boostUntil = Math.max(G.boostUntil, Date.now()) + BOOST_MS;
+  toast("⚡ Ускорение x2 включено!"); update();
+};
+
+$("buyOffline").onclick = () => {
+  if (G.offline >= OFFLINE_MAX) return;
+  if (G.dust < OFFLINE_PRICE) return say("Не хватает звёздной пыли ✨");
+  G.dust -= OFFLINE_PRICE; G.offline += OFFLINE_STEP; toast("🏗 Склад расширен!"); update();
+};
+
+function pickSkin(id) {
+  const k = SKINS.find(s => s.id === id);
+  if (!G.skins.includes(id)) {
+    if (G.dust < k.price) return say("Не хватает звёздной пыли ✨");
+    G.dust -= k.price; G.skins.push(id); toast(`🪐 Новый скин: ${k.name}!`);
+  }
+  G.skin = id; haptic("medium"); update();
+}
+
+function buyPack(p) {
+  if (!tg || !tg.initData || !tg.openInvoice) return say("Покупки работают только внутри Telegram");
+  tg.openInvoice(p.link, status => {
+    if (status === "paid") {
+      G.dust += p.dust; update();
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      toast(`🎉 +${fmt(p.dust)} ✨ звёздной пыли!`);
+    } else if (status === "failed") {
+      say("Оплата не прошла. Магазин может быть временно закрыт — попробуй позже.");
+    }
+  });
+}
+
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
+  for (const t of ["mine", "up", "shop"]) $("tab-" + t).hidden = t !== name;
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("dustPill").onclick = () => showTab("shop");
+
+// ================== СТАРТ ==================
+load().then(() => {
+  const got = collect();
+  update();
+  if (got >= 1) toast(`🤖 Пока тебя не было, дроны добыли ${fmt(got)} 💎`);
+  let wasBoosted = boosted();
+  setInterval(() => {
+    collect();
+    if (wasBoosted !== boosted()) { wasBoosted = boosted(); build(); }
+    render();
+  }, 200);
+  setInterval(save, 5000);
+  document.addEventListener("visibilitychange", () => { collect(); save(); });
+});
+</script>
+</body>
+</html>
