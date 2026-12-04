@@ -42,9 +42,16 @@
   section[hidden] { display:none !important; }
 
   /* ---------- шахта ---------- */
-  #tab-mine { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:8px 0; }
-  .orb { position:relative; width:min(62vw,240px); aspect-ratio:1; }
-  .ring { position:absolute; inset:-13%; border-radius:50%; border:2px dashed rgba(255,255,255,.12); animation:spin 50s linear infinite; }
+  #tab-mine { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:8px 0; }
+  .row2 { display:flex; gap:8px; width:100%; max-width:360px; }
+  .row2 .btn { flex:1; padding:12px 8px; font-size:13.5px; }
+  .btn.friend { background:linear-gradient(135deg,#5ab0ff,#3a5cff); box-shadow:0 6px 20px #3a7cff44; }
+  .task { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .task .bar { flex:1; margin:0; height:6px; }
+  .task.ok { color:var(--good); }
+  .task.ok .bar i { background:var(--good); }
+  .orb { position:relative; width:min(56vw,220px); aspect-ratio:1; margin:12% 0 10%; }
+  .ring { position:absolute; pointer-events:none; inset:-13%; border-radius:50%; border:2px dashed rgba(255,255,255,.12); animation:spin 50s linear infinite; }
   .ring.r2 { inset:-27%; border:1px solid rgba(255,255,255,.07); animation-duration:80s; animation-direction:reverse; }
   .ring.r2::after { content:""; position:absolute; top:12%; left:12%; width:10px; height:10px; border-radius:50%; background:#cfd6ff; box-shadow:0 0 10px #cfd6ff; }
   @keyframes spin { to { transform:rotate(360deg); } }
@@ -169,8 +176,9 @@
       <div class="ring r2"></div><div class="ring"></div>
       <button id="rock" aria-label="Копать"></button>
     </div>
-    <button class="btn big gift" id="daily"></button>
+    <div class="row2"><button class="btn big gift" id="daily"></button><button class="btn big friend" id="invite">👥 Позвать друга</button></div>
     <div class="goal" id="goal"></div>
+    <div class="goal" id="tasks"></div>
   </section>
 
   <section id="tab-up" hidden>
@@ -195,7 +203,7 @@
     <div class="skins" id="skins"></div>
     <h2>⭐ Купить звёздную пыль</h2>
     <div id="packs"></div>
-    <div class="note">Оплата через Telegram Stars. Пыль также даётся бесплатно: в ежедневном бонусе 🎁 и за каждую новую планету 🚀</div>
+    <div class="note">Оплата через Telegram Stars. Пыль также даётся бесплатно: в ежедневном бонусе 🎁, за задания 📋, за друзей 👥 и за каждую новую планету 🚀</div>
   </section>
 </main>
 
@@ -304,7 +312,16 @@ const PLANETS = [
 
 const BOOST_PRICE = 50, BOOST_MS = 3600e3;
 const OFFLINE_PRICE = 200, OFFLINE_STEP = 8, OFFLINE_MAX = 24;
-const DAILY_DUST = 15, DAILY_CD = 20 * 3600e3;
+const DAILY_CD = 20 * 3600e3;
+const STREAK = [15, 20, 25, 30, 35, 40, 50];  // ✨ за ежедневный бонус: 1-й день подряд, 2-й, … 7-й и дальше
+const STREAK_LOSE = 48 * 3600e3;              // если не заходить дольше 48 часов — серия начинается заново
+const TASK_DUST = 5, TASKS_ALL_DUST = 10;     // ✨ за каждое задание дня и за все три сразу
+const INVITE_DUST = 50, WELCOME_DUST = 25;    // ✨ тому, кто позвал друга, и самому другу
+const TASKS = [
+  { id: "taps",   ico: "👆", name: "Ударь по астероиду",   need: () => 300 },
+  { id: "buys",   ico: "🛠", name: "Купи уровни улучшений", need: () => 20 },
+  { id: "earned", ico: "💎", name: "Добудь кристаллы",     need: () => G.tasks.goalE },
+];
 // Покупки за пыль навсегда
 const PERM = [ { m: 2, p: 1500 }, { m: 3, p: 4000 }, { m: 5, p: 10000 } ];   // вечный множитель всей добычи
 const AUTO_PRICE = 800, AUTO_TAPS = 3;                                       // нанобот-кликер: ударов в секунду
@@ -393,14 +410,16 @@ const say = m => (inTG && tg.showAlert) ? tg.showAlert(m) : alert(m);
 const ask = (m, cb) => (inTG && tg.showConfirm) ? tg.showConfirm(m, cb) : cb(confirm(m));
 
 const SAVE_KEY = "save_v1";
-const DEFAULT = { v: 3, crystals: 0, dust: 0, lv: {}, planet: 0, earnedRun: 0, boostUntil: 0, offline: 8,
-                  skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0, mode: 1, perm: 0, auto: false };
+const DEFAULT = { v: 4, crystals: 0, dust: 0, lv: {}, planet: 0, earnedRun: 0, boostUntil: 0, offline: 8,
+                  skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0, mode: 1, perm: 0, auto: false,
+                  streak: 0, tasks: null, gifts: [], botName: "" };
 let G = { ...DEFAULT, lv: {} };
 
 function migrate(o) {             // перенос прогресса из прошлых версий игры
   if (!o.v) o = { ...o, v: 2, lv: { pick: Math.max(0, (o.pick || 1) - 1), drone: o.drone || 0, station: o.station || 0 },
                   planet: 0, earnedRun: o.crystals || 0 };
   if (o.v < 3) o = { ...o, v: 3, perm: 0, auto: false };
+  if (o.v < 4) o = { ...o, v: 4, streak: o.lastDaily ? 1 : 0, tasks: null, gifts: [], botName: "" };
   return o;
 }
 function save() {
@@ -460,7 +479,27 @@ function plan(it) {
   return { n, cost: costFor(it, n) };
 }
 
-function gain(x) { G.crystals += x; G.earnedRun += x; }
+function gain(x) { G.crystals += x; G.earnedRun += x; if (G.tasks) G.tasks.earned += x; }
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function ensureTasks() {           // новые задания каждый день
+  if (G.tasks && G.tasks.day === today()) return;
+  const goalE = Math.max(1000, Math.min(planetGoal() * .15, (baseIncome() + power() * 3) * 1800));
+  G.tasks = { day: today(), taps: 0, buys: 0, earned: 0, goalE: Number(goalE.toPrecision(2)), done: [] };
+}
+function checkTasks() {
+  ensureTasks();
+  for (const t of TASKS) {
+    if (G.tasks.done.includes(t.id) || G.tasks[t.id] < t.need()) continue;
+    G.tasks.done.push(t.id); G.dust += TASK_DUST;
+    const all = G.tasks.done.length === TASKS.length;
+    if (all) G.dust += TASKS_ALL_DUST;
+    toast(all ? `🏆 Все задания дня! +${TASK_DUST + TASKS_ALL_DUST} ✨` : `📋 Задание выполнено: +${TASK_DUST} ✨`);
+    try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+    save();
+  }
+}
+const streakNext = () => (G.lastDaily && Date.now() - G.lastDaily <= STREAK_LOSE) ? G.streak + 1 : 1;
+const streakDust = day => STREAK[Math.min(day, STREAK.length) - 1];
 function collect() {               // доход дронов за прошедшее время (в том числе пока игрок не в игре)
   const t = Date.now();
   const sec = Math.max(0, Math.min((t - G.lastTs) / 1000, G.offline * 3600));
@@ -617,7 +656,15 @@ function render() {
   if (left > 0) $("boostBar").textContent = "⚡ Ускорение ×2 · ещё " + hm(left);
   const dl = G.lastDaily + DAILY_CD - Date.now();
   $("daily").disabled = dl > 0;
-  $("daily").textContent = dl > 0 ? "🎁 Бонус через " + hm(dl) : `🎁 Забрать бонус (+${DAILY_DUST} ✨)`;
+  const sd = streakNext();
+  $("daily").textContent = dl > 0 ? "🎁 Через " + hm(dl) : `🎁 День ${sd}: +${streakDust(sd)} ✨`;
+  checkTasks();
+  const th = `📋 <b>Задания на сегодня</b> <span style="float:right">${G.tasks.done.length}/${TASKS.length}</span>` + TASKS.map(t => {
+    const need = t.need(), have = Math.min(G.tasks[t.id], need), ok = G.tasks.done.includes(t.id);
+    return `<div class="task ${ok ? "ok" : ""}"><span>${ok ? "✅" : t.ico}</span><span>${t.name}</span>
+      <div class="bar"><i style="width:${have / need * 100}%"></i></div><span>${ok ? "+" + TASK_DUST + " ✨" : fmt(have) + "/" + fmt(need)}</span></div>`;
+  }).join("") + `<div class="ms" style="text-align:center;margin-top:6px">За каждое +${TASK_DUST} ✨, за все три ещё +${TASKS_ALL_DUST} ✨</div>`;
+  if ($("tasks").innerHTML !== th) $("tasks").innerHTML = th;
   $("goal").innerHTML = goalText();
   if ($("pGoalBar")) {
     $("pGoalBar").style.width = Math.min(100, G.earnedRun / planetGoal() * 100) + "%";
@@ -632,7 +679,7 @@ function update() { build(); save(); }
 //  ДЕЙСТВИЯ
 // ===================================================================
 $("rock").addEventListener("pointerdown", e => {
-  const g = power(); gain(g); render(); haptic("light");
+  const g = power(); gain(g); ensureTasks(); G.tasks.taps++; render(); haptic("light");
   const r = $("rock"); r.classList.add("hit"); setTimeout(() => r.classList.remove("hit"), 80);
   const f = document.createElement("div");
   f.className = "float"; f.textContent = "+" + fmt(g);
@@ -657,7 +704,7 @@ $("upgrades").addEventListener("click", e => {
   const { n, cost } = plan(it);
   if (G.crystals < cost) return;
   const before = lvOf(it.id);
-  G.crystals -= cost; G.lv[it.id] = before + n; haptic("medium");
+  G.crystals -= cost; G.lv[it.id] = before + n; ensureTasks(); G.tasks.buys += n; haptic("medium");
   const chain = CHAINS.find(c => c.items.includes(it));
   const ms = chain.kind === "tech" ? 0 : MILESTONES.filter(m => before < m && m <= before + n).length;
   const nextIt = chain.items[chain.items.indexOf(it) + 1];
@@ -680,8 +727,18 @@ $("planets").addEventListener("click", e => {
 $("daily").onclick = () => {
   if (Date.now() - G.lastDaily < DAILY_CD) return;
   const bonus = Math.max(200, baseIncome() * 600, power() * 50);
-  G.lastDaily = Date.now(); G.dust += DAILY_DUST; gain(bonus);
-  toast(`🎁 +${DAILY_DUST} ✨ и +${fmt(bonus)} 💎`); haptic("medium"); update();
+  const day = streakNext(), d = streakDust(day);
+  G.streak = day; G.lastDaily = Date.now(); G.dust += d; gain(bonus);
+  toast(`🎁 День ${day} подряд: +${d} ✨ и +${fmt(bonus)} 💎`); haptic("medium"); update();
+};
+$("invite").onclick = () => {
+  const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+  if (!inTG || !uid) return say("Приглашать друзей можно только внутри Telegram");
+  if (!G.botName) return say("Закрой игру и открой её снова через кнопку «Играть» в боте — тогда приглашения заработают");
+  const link = `https://t.me/${G.botName}?start=ref_${uid}`;
+  const text = `Го копать кристаллы в космосе 🪐 Заходи по ссылке и получи +${WELCOME_DUST} ✨ звёздной пыли!`;
+  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+  say(`Когда друг зайдёт по твоей ссылке, бот пришлёт тебе подарок: +${INVITE_DUST} ✨`);
 };
 $("buyBoost").onclick = () => {
   if (G.dust < BOOST_PRICE) return say("Не хватает звёздной пыли ✨");
@@ -786,6 +843,16 @@ $("goal").onclick = () => showTab(goalText().includes("полёт") ? "planets" 
 //  СТАРТ
 // ===================================================================
 load().then(() => {
+  const qs = new URLSearchParams(location.search);
+  const bn = qs.get("bot"), gift = qs.get("gift");
+  if (bn && /^[A-Za-z0-9_]{3,40}$/.test(bn)) G.botName = bn;
+  G.gifts = G.gifts || [];
+  if (gift && /^[iw][0-9a-f]{8}$/.test(gift) && !G.gifts.includes(gift)) {   // подарок от бота за друга
+    const d = gift[0] === "i" ? INVITE_DUST : WELCOME_DUST;
+    G.dust += d; G.gifts.push(gift); G.gifts = G.gifts.slice(-300);
+    setTimeout(() => toast(gift[0] === "i" ? `👥 Друг пришёл! +${d} ✨` : `🎉 Подарок новичку: +${d} ✨`), 2800);
+  }
+  ensureTasks();
   const got = collect();
   build(); save();
   if (got >= 1) toast(`🤖 Пока тебя не было, дроны добыли ${fmt(got)} 💎`);
