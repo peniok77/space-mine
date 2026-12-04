@@ -4,88 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Космическая шахта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="links.js"></script>
 <style>
-  :root { --bg:#0b0f24; --card:#161b3a; --line:#262d5c; --text:#eef1ff; --muted:#9aa3d6; --accent:#6c8bff; --gem:#5ef0ff; --dust:#ffd76a; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  :root {
+    --bg:#070a1a; --sky1:#2a1f6e; --sky2:#070a1a;
+    --card:rgba(20,25,56,.72); --card2:rgba(30,36,78,.85); --line:rgba(150,165,255,.16);
+    --text:#eef1ff; --muted:#98a2d8; --gem:#5ef0ff; --dust:#ffd76a; --accent:#6c8bff; --good:#3ecf8e;
+    --glow:#6c5cff;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
   html,body { margin:0; height:100%; }
-  body { background:radial-gradient(ellipse at top,#1b2260 0%,var(--bg) 60%) fixed, var(--bg); color:var(--text);
-         font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; overflow:hidden; }
-  header { padding:16px 16px 8px; text-align:center; }
-  .total { font-size:36px; font-weight:800; letter-spacing:-.5px; }
-  .stats { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
-  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:13px; color:var(--muted); }
-  .pill b { color:var(--text); }
-  .pill.dust { border-color:#ffd76a55; cursor:pointer; }
-  .pill.dust b { color:var(--dust); }
-  #boostBar { display:none; margin:8px auto 0; width:fit-content; background:linear-gradient(135deg,#ff7a00,#ff3d6e); border-radius:999px; padding:4px 12px; font-size:13px; font-weight:800; }
-  main { flex:1; overflow-y:auto; padding:8px 16px 16px; }
+  body { background:radial-gradient(120% 80% at 50% 0%, var(--sky1) 0%, var(--sky2) 65%) fixed, var(--bg); color:var(--text);
+         font:15px/1.4 Inter,-apple-system,system-ui,sans-serif; display:flex; flex-direction:column; overflow:hidden; transition:background .6s; }
+  #stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  header, main, nav { position:relative; z-index:1; }
+  .num { font-family:Unbounded,Inter,sans-serif; }
+
+  /* ---------- шапка ---------- */
+  header { padding:12px 16px 6px; text-align:center; }
+  .topbar { display:flex; justify-content:space-between; gap:8px; }
+  .chip { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700;
+          backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); cursor:pointer; white-space:nowrap; }
+  .chip.dust { border-color:#ffd76a55; color:var(--dust); }
+  .total { margin-top:10px; font-size:38px; font-weight:800; letter-spacing:-.5px; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .total b { background:linear-gradient(180deg,#fff 20%,#9fe9ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .rates { display:flex; justify-content:center; gap:14px; color:var(--muted); font-size:13px; margin-top:2px; }
+  .rates b { color:var(--text); }
+  #boostBar { display:none; margin:8px auto 0; width:fit-content; background:linear-gradient(135deg,#ff7a00,#ff3d6e); border-radius:999px;
+              padding:4px 12px; font-size:12px; font-weight:800; box-shadow:0 0 18px #ff5a3d66; }
+
+  main { flex:1; overflow-y:auto; padding:6px 16px 18px; -webkit-overflow-scrolling:touch; }
   section[hidden] { display:none !important; }
-  #tab-mine { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; }
-  #rock { width:220px; height:220px; border-radius:50%; border:none; cursor:pointer; font-size:105px;
-          transition:transform .08s, background .3s, box-shadow .3s; }
-  #rock:active { transform:scale(.93); }
-  .float { position:fixed; pointer-events:none; font-weight:800; font-size:22px; color:var(--gem); animation:up .9s ease-out forwards; }
-  @keyframes up { to { transform:translateY(-80px); opacity:0; } }
-  h2 { font-size:17px; margin:8px 0 10px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin-bottom:10px;
-          display:flex; align-items:center; gap:12px; }
-  .ico { font-size:32px; width:44px; text-align:center; flex-shrink:0; }
+
+  /* ---------- шахта ---------- */
+  #tab-mine { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:8px 0; }
+  .orb { position:relative; width:min(62vw,240px); aspect-ratio:1; }
+  .ring { position:absolute; inset:-13%; border-radius:50%; border:2px dashed rgba(255,255,255,.12); animation:spin 50s linear infinite; }
+  .ring.r2 { inset:-27%; border:1px solid rgba(255,255,255,.07); animation-duration:80s; animation-direction:reverse; }
+  .ring.r2::after { content:""; position:absolute; top:12%; left:12%; width:10px; height:10px; border-radius:50%; background:#cfd6ff; box-shadow:0 0 10px #cfd6ff; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #rock { position:absolute; inset:0; border-radius:50%; border:none; cursor:pointer; font-size:calc(min(62vw,240px) * .46); line-height:1;
+          box-shadow:0 0 70px var(--glow), inset -18px -22px 40px rgba(0,0,0,.45), inset 10px 12px 30px rgba(255,255,255,.18);
+          animation:breathe 3.2s ease-in-out infinite; transition:transform .08s; }
+  #rock.hit { transform:scale(.92); }
+  @keyframes breathe { 50% { box-shadow:0 0 100px var(--glow), inset -18px -22px 40px rgba(0,0,0,.45), inset 10px 12px 30px rgba(255,255,255,.18); } }
+  .float { position:fixed; pointer-events:none; font-weight:800; font-size:22px; color:var(--gem); text-shadow:0 0 12px #5ef0ff88;
+           animation:up .9s ease-out forwards; z-index:5; font-family:Unbounded,sans-serif; }
+  @keyframes up { to { transform:translateY(-90px); opacity:0; } }
+  .shard { position:fixed; width:8px; height:8px; border-radius:2px; background:var(--gem); pointer-events:none; z-index:5;
+           transform:rotate(45deg); box-shadow:0 0 8px var(--gem); animation:shard .65s ease-out forwards; }
+  @keyframes shard { to { transform:translate(var(--dx),var(--dy)) rotate(45deg) scale(.2); opacity:0; } }
+  .goal { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 14px; width:100%; max-width:360px;
+          font-size:13px; color:var(--muted); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .goal b { color:var(--text); }
+
+  /* ---------- общие карточки ---------- */
+  h2 { font-family:Unbounded,sans-serif; font-weight:600; font-size:15px; margin:16px 2px 10px; letter-spacing:.2px; }
+  h2:first-child { margin-top:6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; margin-bottom:10px;
+          display:flex; align-items:center; gap:12px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .tile { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; font-size:26px; flex-shrink:0;
+          background:linear-gradient(135deg,var(--t1,#3a4380),var(--t2,#1c2250)); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.25); }
+  .click { --t1:#22c1ff; --t2:#2140c4; }
+  .idle  { --t1:#b066ff; --t2:#4527c2; }
+  .dusty { --t1:#ffcf4a; --t2:#c26a12; }
   .info { flex:1; min-width:0; }
-  .name { font-weight:700; }
-  .desc { color:var(--muted); font-size:13px; }
-  .badge { display:inline-block; font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; background:#3ecf8e22; color:#3ecf8e; margin-left:4px; }
-  .btn { border:none; border-radius:12px; padding:10px 14px; font-weight:800; font-size:14px; color:#fff; background:var(--accent); cursor:pointer; white-space:nowrap; }
-  .btn:disabled { opacity:.4; }
-  .btn.dustb { background:#3a3320; color:var(--dust); border:1px solid #ffd76a55; }
-  .btn.star { background:linear-gradient(135deg,#ffb800,#ff7a00); }
-  .btn.big { padding:12px 22px; font-size:15px; }
-  .btn.gift { background:linear-gradient(135deg,#3ecf8e,#1f9e6a); }
-  .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-bottom:10px; }
-  .skin { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center; cursor:pointer; }
-  .skin.on { border-color:var(--gem); box-shadow:0 0 0 1px var(--gem) inset; }
-  .skin .ball { width:52px; height:52px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .name { font-weight:800; font-size:14px; }
+  .lvl { color:var(--muted); font-weight:600; font-size:12px; margin-left:4px; }
+  .desc { color:var(--muted); font-size:12.5px; }
+  .desc b { color:var(--text); }
+  .bar { height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; margin-top:7px; }
+  .bar i { display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,var(--gem),#a78bfa); transition:width .3s; }
+  .ms { font-size:11px; color:var(--muted); margin-top:3px; }
+  .card.locked { opacity:.55; }
+  .card.locked .tile { filter:grayscale(1); }
+
+  .btn { border:none; border-radius:12px; padding:9px 12px; font-weight:800; font-size:13px; color:#fff; cursor:pointer; white-space:nowrap;
+         background:linear-gradient(135deg,#7b95ff,#4c63e6); box-shadow:0 4px 14px #4c63e655; font-family:Inter,sans-serif; }
+  .btn:active { transform:scale(.96); }
+  .btn:disabled { opacity:.38; box-shadow:none; }
+  .btn.buy { min-width:88px; display:flex; flex-direction:column; align-items:center; line-height:1.15; }
+  .btn.buy * { pointer-events:none; }
+  .btn.buy small { font-size:10.5px; opacity:.85; font-weight:700; }
+  .btn.dustb { background:linear-gradient(135deg,#4a3c14,#2e2610); color:var(--dust); border:1px solid #ffd76a55; box-shadow:none; }
+  .btn.star { background:linear-gradient(135deg,#ffbe1a,#ff7a00); box-shadow:0 4px 14px #ff8a0055; }
+  .btn.big { padding:13px 24px; font-size:15px; border-radius:16px; }
+  .btn.gift { background:linear-gradient(135deg,#3ecf8e,#169a64); box-shadow:0 6px 20px #3ecf8e44; }
+  .btn.rocket { width:100%; background:linear-gradient(135deg,#ff6ad5,#7a5cff); box-shadow:0 6px 22px #c05cff55; padding:13px; font-size:15px; border-radius:16px; }
+
+  .seg { display:flex; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:3px; gap:3px; margin:4px 0 2px; }
+  .seg button { flex:1; border:none; background:none; color:var(--muted); font-weight:800; font-size:13px; padding:7px 0; border-radius:11px; cursor:pointer; }
+  .seg button.on { background:linear-gradient(135deg,#7b95ff,#4c63e6); color:#fff; }
+
+  /* ---------- планеты ---------- */
+  .planet-hero { text-align:center; padding:18px 14px; border-radius:22px; background:var(--card2); border:1px solid var(--line); margin-bottom:12px; }
+  .pball { width:120px; height:120px; border-radius:50%; margin:4px auto 12px; position:relative;
+           box-shadow:0 0 50px var(--glow), inset -14px -16px 30px rgba(0,0,0,.5), inset 8px 10px 20px rgba(255,255,255,.2); }
+  .pball::after { content:""; position:absolute; inset:38% -22%; border-radius:50%; border:3px solid rgba(255,255,255,.22); transform:rotate(-18deg); }
+  .pname { font-family:Unbounded,sans-serif; font-weight:800; font-size:20px; }
+  .pmult { color:var(--good); font-weight:800; margin-top:2px; }
+  .plist { display:flex; flex-direction:column; gap:8px; }
+  .prow { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); font-size:13px; }
+  .prow .dot { width:26px; height:26px; border-radius:50%; flex-shrink:0; }
+  .prow.cur { border-color:var(--gem); }
+  .prow.lock { opacity:.5; }
+  .prow span:last-child { margin-left:auto; color:var(--muted); }
+
+  /* ---------- магазин ---------- */
+  .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(98px,1fr)); gap:8px; margin-bottom:6px; }
+  .skin { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 6px 10px; text-align:center; cursor:pointer; }
+  .skin.on { border-color:var(--gem); box-shadow:0 0 0 1px var(--gem) inset, 0 0 18px #5ef0ff33; }
+  .skin .ball { width:54px; height:54px; border-radius:50%; margin:0 auto 7px; display:flex; align-items:center; justify-content:center; font-size:28px;
+                box-shadow:inset -6px -8px 14px rgba(0,0,0,.4); }
   .skin .p { font-size:12px; color:var(--muted); }
-  .note { color:var(--muted); font-size:12px; text-align:center; margin:4px 0 12px; }
-  nav { display:flex; gap:6px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:#0a0d20ee; border-top:1px solid var(--line); }
-  nav button { flex:1; background:none; border:none; color:var(--muted); font-size:12px; font-weight:700; padding:6px 0; border-radius:12px; cursor:pointer; }
-  nav button .i { font-size:22px; display:block; }
-  nav button.on { color:var(--text); background:var(--card); }
-  #toast { position:fixed; left:50%; top:16px; transform:translate(-50%,-80px); background:#1f2650; border:1px solid var(--line); padding:10px 16px;
-           border-radius:14px; font-weight:700; font-size:14px; transition:transform .3s; z-index:9; max-width:90%; text-align:center; }
+  .badge { display:inline-block; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:6px; background:#3ecf8e22; color:var(--good); margin-left:5px; vertical-align:1px; }
+  .badge.hot { background:#ff6ad522; color:#ff8ae0; }
+  .note { color:var(--muted); font-size:12px; text-align:center; margin:6px 0 12px; }
+
+  /* ---------- меню ---------- */
+  nav { display:flex; gap:6px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(8,10,26,.88);
+        border-top:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  nav button { flex:1; background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; padding:6px 0; border-radius:14px; cursor:pointer; font-family:Inter,sans-serif; }
+  nav button .i { font-size:22px; display:block; margin-bottom:1px; transition:transform .2s; }
+  nav button.on { color:var(--text); background:linear-gradient(180deg,rgba(123,149,255,.22),rgba(123,149,255,.06)); }
+  nav button.on .i { transform:translateY(-2px) scale(1.08); }
+
+  #toast { position:fixed; left:50%; top:14px; transform:translate(-50%,-90px); background:rgba(28,34,80,.95); border:1px solid var(--line);
+           padding:10px 16px; border-radius:16px; font-weight:700; font-size:14px; transition:transform .35s cubic-bezier(.2,1.4,.4,1);
+           z-index:9; max-width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   #toast.show { transform:translate(-50%,0); }
+
+  @media (prefers-reduced-motion: reduce) { .ring, #rock { animation:none; } }
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
+
 <header>
-  <div class="total">💎 <b id="crystals">0</b></div>
-  <div class="stats">
-    <div class="pill dust" id="dustPill">✨ <b id="dust">0</b></div>
-    <div class="pill">⛏ удар <b id="power">1</b></div>
-    <div class="pill">🤖 <b id="income">0</b>/сек</div>
+  <div class="topbar">
+    <div class="chip" id="planetChip"></div>
+    <div class="chip dust" id="dustChip">✨ <b class="num" id="dust">0</b></div>
   </div>
+  <div class="total"><span>💎</span><b class="num" id="crystals">0</b></div>
+  <div class="rates"><span>⛏ <b id="power">1</b> за удар</span><span>🤖 <b id="income">0</b>/сек</span></div>
   <div id="boostBar"></div>
 </header>
 
 <main>
   <section id="tab-mine">
-    <button id="rock" aria-label="Копать"></button>
+    <div class="orb">
+      <div class="ring r2"></div><div class="ring"></div>
+      <button id="rock" aria-label="Копать"></button>
+    </div>
     <button class="btn big gift" id="daily"></button>
+    <div class="goal" id="goal"></div>
   </section>
 
   <section id="tab-up" hidden>
-    <h2>🛠 Улучшения за кристаллы</h2>
+    <div class="seg" id="buyMode">
+      <button data-mode="1">×1</button><button data-mode="10">×10</button><button data-mode="max">МАКС</button>
+    </div>
     <div id="upgrades"></div>
+    <div class="note">Каждое улучшение даёт <b>×2</b> на уровнях 10, 25, 50, 100…<br>Прокачай улучшение до 10 уровня, чтобы открыть следующее.</div>
+  </section>
+
+  <section id="tab-planets" hidden>
+    <div id="planets"></div>
   </section>
 
   <section id="tab-shop" hidden>
-    <h2>✨ Магазин за звёздную пыль</h2>
-    <div class="card"><div class="ico">⚡</div><div class="info"><div class="name">Ускорение x2</div><div class="desc">Вся добыча в 2 раза больше на 1 час</div></div><button class="btn dustb" id="buyBoost"></button></div>
-    <div class="card"><div class="ico">🏗</div><div class="info"><div class="name">Склад дронов</div><div class="desc" id="offDesc"></div></div><button class="btn dustb" id="buyOffline"></button></div>
+    <h2>✨ За звёздную пыль</h2>
+    <div class="card"><div class="tile dusty">⚡</div><div class="info"><div class="name">Ускорение ×2</div><div class="desc">Вся добыча в 2 раза больше на 1 час</div></div><button class="btn dustb" id="buyBoost"></button></div>
+    <div class="card"><div class="tile dusty">🏗</div><div class="info"><div class="name">Склад дронов</div><div class="desc" id="offDesc"></div></div><button class="btn dustb" id="buyOffline"></button></div>
     <h2>🪐 Скины астероида</h2>
     <div class="skins" id="skins"></div>
-
     <h2>⭐ Купить звёздную пыль</h2>
     <div id="packs"></div>
     <div class="note">Оплата через Telegram Stars. Пыль также даётся бесплатно в ежедневном бонусе 🎁</div>
@@ -93,44 +189,84 @@
 </main>
 
 <nav>
-  <button data-tab="mine" class="on"><span class="i">🪐</span>Шахта</button>
+  <button data-tab="mine" class="on"><span class="i">⛏️</span>Шахта</button>
   <button data-tab="up"><span class="i">🛠</span>Улучшения</button>
+  <button data-tab="planets"><span class="i">🚀</span>Планеты</button>
   <button data-tab="shop"><span class="i">✨</span>Магазин</button>
 </nav>
 <div id="toast"></div>
 
 <script>
-// ================== НАСТРОЙКИ ИГРЫ ==================
-const BOOST_PRICE = 50, BOOST_MS = 3600e3;          // ✨ за ускорение x2 на 1 час
-const OFFLINE_PRICE = 200, OFFLINE_STEP = 8, OFFLINE_MAX = 24;
-const DAILY_DUST = 15, DAILY_CD = 20 * 3600e3;      // бесплатный бонус раз в 20 часов
-const UPG = [ // база цены, рост цены
-  { id: "pick",    ico: "⛏", name: "Кирка",           desc: "+1 к силе удара",          base: 10,  g: 1.30 },
-  { id: "drone",   ico: "🤖", name: "Дрон",            desc: "+1 кристалл в секунду",    base: 15,  g: 1.35 },
-  { id: "station", ico: "🏭", name: "Буровая станция", desc: "+10 кристаллов в секунду", base: 500, g: 1.40 },
+// ===================================================================
+//  НАСТРОЙКИ ИГРЫ — здесь можно менять цифры
+// ===================================================================
+const PRICE_GROWTH = 1.15;                    // во сколько раз дорожает каждый следующий уровень
+const UNLOCK_LEVEL = 10;                      // какой уровень нужен, чтобы открыть следующее улучшение
+const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000]; // на этих уровнях ×2
+const CHAINS = [
+  { id: "click", title: "⛏ Сила удара", unit: "за удар", cls: "click", items: [
+    { id: "pick",    name: "Кирка",            ico: "⛏️", base: 15,    add: 1 },
+    { id: "drill",   name: "Дрель",            ico: "🔩", base: 400,   add: 6 },
+    { id: "laser",   name: "Лазерный бур",     ico: "🔦", base: 9e3,   add: 40 },
+    { id: "plasma",  name: "Плазменный резак", ico: "🔥", base: 2e5,   add: 250 },
+    { id: "quantum", name: "Квантовый молот",  ico: "⚛️", base: 5e6,   add: 1800 },
+  ]},
+  { id: "idle", title: "🤖 Автодобыча", unit: "/сек", cls: "idle", items: [
+    { id: "drone",   name: "Дрон",              ico: "🤖", base: 25,    add: 1 },
+    { id: "swarm",   name: "Рой дронов",        ico: "🛸", base: 600,   add: 7 },
+    { id: "station", name: "Буровая станция",   ico: "🏭", base: 12e3,  add: 50 },
+    { id: "factory", name: "Орбитальный завод", ico: "🛰️", base: 2.5e5, add: 350 },
+    { id: "forge",   name: "Звёздная кузница",  ico: "🌟", base: 6e6,   add: 2500 },
+    { id: "hole",    name: "Чёрная дыра",       ico: "🕳️", base: 1.5e8, add: 20000 },
+  ]},
 ];
+// Планеты: перелёт обнуляет кристаллы и улучшения, но навсегда удваивает всю добычу
+const PLANET_FIRST_GOAL = 1e6, PLANET_GOAL_GROWTH = 20;
+const PLANETS = [
+  { name: "Пояс астероидов",   e: "☄️", sky: "#2a1f6e", glow: "#6c5cff", ball: "radial-gradient(circle at 35% 30%,#b3a8ff,#4b3cc4 55%,#1a144f)" },
+  { name: "Луна",              e: "🌙", sky: "#26304a", glow: "#9fb0d8", ball: "radial-gradient(circle at 35% 30%,#f2f4fa,#9aa3b8 55%,#3a4155)" },
+  { name: "Марс",              e: "🔴", sky: "#4a1a12", glow: "#ff6a3d", ball: "radial-gradient(circle at 35% 30%,#ffb08a,#d4512b 55%,#5a1a0c)" },
+  { name: "Юпитер",            e: "🟠", sky: "#4a2f12", glow: "#ffa24a", ball: "linear-gradient(170deg,#f6d3a6 0 18%,#c9834a 18% 30%,#f1c08a 30% 46%,#a85d2e 46% 58%,#e9b37c 58% 76%,#8a4a22 76%)" },
+  { name: "Сатурн",            e: "🪐", sky: "#433a14", glow: "#ffd76a", ball: "radial-gradient(circle at 35% 30%,#fff1b8,#d9b44a 55%,#6b5212)" },
+  { name: "Нептун",            e: "🔵", sky: "#10295a", glow: "#4a8cff", ball: "radial-gradient(circle at 35% 30%,#a8d4ff,#2f6be0 55%,#0b2366)" },
+  { name: "Плутон",            e: "🧊", sky: "#1f3f4d", glow: "#7fe3ff", ball: "radial-gradient(circle at 35% 30%,#effcff,#8ec9d8 55%,#2c5866)" },
+  { name: "Альфа Центавра",    e: "🌟", sky: "#4d1444", glow: "#ff6ad5", ball: "radial-gradient(circle at 35% 30%,#fff,#ffd23f 30%,#ff6a3d 60%,#5a0f2a)" },
+  { name: "Туманность Ориона", e: "🌌", sky: "#341260", glow: "#c25cff", ball: "radial-gradient(circle at 35% 30%,#ff9ef0,#8a4dff 50%,#150b3a)" },
+];
+
+const BOOST_PRICE = 50, BOOST_MS = 3600e3;
+const OFFLINE_PRICE = 200, OFFLINE_STEP = 8, OFFLINE_MAX = 24;
+const DAILY_DUST = 15, DAILY_CD = 20 * 3600e3;
 const SKINS = [
-  { id: "stone",  name: "Камень",    price: 0,   e: "🪨", bg: "radial-gradient(circle at 35% 30%,#7b6cff,#3a2f9e 55%,#1a144f)", glow: "#6c5cff" },
+  { id: "stone",  name: "Камень",    price: 0,   e: "🪨", bg: "radial-gradient(circle at 35% 30%,#8f82ff,#3a2f9e 55%,#1a144f)", glow: "#6c5cff" },
   { id: "lava",   name: "Лава",      price: 150, e: "🌋", bg: "radial-gradient(circle at 35% 30%,#ffb35c,#e0461b 55%,#5a1008)", glow: "#ff5a1f" },
   { id: "ice",    name: "Лёд",       price: 150, e: "🧊", bg: "radial-gradient(circle at 35% 30%,#d8fbff,#4cc3e8 55%,#0f4a6e)", glow: "#5ee0ff" },
   { id: "gold",   name: "Золото",    price: 300, e: "🌕", bg: "radial-gradient(circle at 35% 30%,#fff3b0,#f0b400 55%,#6b4a00)", glow: "#ffd23f" },
   { id: "galaxy", name: "Галактика", price: 500, e: "🌌", bg: "radial-gradient(circle at 35% 30%,#ff8ee0,#7a3cff 50%,#120b3a)", glow: "#c25cff" },
 ];
-const PACKS = window.PACKS || [];   // наборы за звёзды — из файла links.js (его создаёт бот)
+const PACKS = window.PACKS || [];   // наборы за звёзды — из файла links.js
 
-// ================== TELEGRAM ==================
+// ===================================================================
+//  TELEGRAM И СОХРАНЕНИЕ
+// ===================================================================
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0b0f24"); tg.setBackgroundColor("#0b0f24"); } catch (e) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#070a1a"); tg.setBackgroundColor("#070a1a"); } catch (e) {} }
+const inTG = !!(tg && tg.initData);
 const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
 const haptic = t => { try { tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
-const say = m => (tg && tg.showAlert && tg.initData) ? tg.showAlert(m) : alert(m);
+const say = m => (inTG && tg.showAlert) ? tg.showAlert(m) : alert(m);
+const ask = (m, cb) => (inTG && tg.showConfirm) ? tg.showConfirm(m, cb) : cb(confirm(m));
 
-// ================== СОХРАНЕНИЕ ==================
 const SAVE_KEY = "save_v1";
-const DEFAULT = { crystals: 0, dust: 0, pick: 1, drone: 0, station: 0, boostUntil: 0, offline: 8,
-                  skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0 };
-let G = { ...DEFAULT };
+const DEFAULT = { v: 2, crystals: 0, dust: 0, lv: {}, planet: 0, earnedRun: 0, boostUntil: 0, offline: 8,
+                  skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0, mode: 1 };
+let G = { ...DEFAULT, lv: {} };
 
+function migrate(old) {           // перенос прогресса из прошлой версии игры
+  if (old.v === 2) return old;
+  return { ...old, v: 2, lv: { pick: Math.max(0, (old.pick || 1) - 1), drone: old.drone || 0, station: old.station || 0 },
+           planet: 0, earnedRun: old.crystals || 0 };
+}
 function save() {
   const s = JSON.stringify(G);
   try { localStorage.setItem(SAVE_KEY, s); } catch (e) {}
@@ -138,52 +274,131 @@ function save() {
 }
 function load() {
   return new Promise(res => {
-    const fromLocal = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
-    const use = raw => {
-      try { if (raw) G = { ...DEFAULT, ...JSON.parse(raw) }; } catch (e) {}
-      res();
-    };
-    if (!cloud) return use(fromLocal());
-    try { cloud.getItem(SAVE_KEY, (err, val) => use(!err && val ? val : fromLocal())); }
-    catch (e) { use(fromLocal()); }
+    const local = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
+    const use = raw => { try { if (raw) G = { ...DEFAULT, ...migrate(JSON.parse(raw)) }; G.lv = G.lv || {}; } catch (e) {} res(); };
+    if (!cloud) return use(local());
+    try { cloud.getItem(SAVE_KEY, (err, val) => use(!err && val ? val : local())); } catch (e) { use(local()); }
   });
 }
 
-// ================== ЛОГИКА ==================
+// ===================================================================
+//  ФОРМУЛЫ
+// ===================================================================
 const $ = id => document.getElementById(id);
-const fmt = n => Math.floor(n).toLocaleString("ru-RU");
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n) {
+  n = Math.floor(n);
+  if (n < 1e4) return n.toLocaleString("ru-RU");
+  let i = 0; while (n >= 1000 && i < SUF.length - 1) { n /= 1000; i++; }
+  return (n < 100 ? parseFloat(n.toFixed(n < 10 ? 2 : 1)) : Math.floor(n)) + SUF[i];
+}
 const hm = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} ч ${m} мин` : `${m} мин ${s % 60} с`; };
-const boosted = () => G.boostUntil > Date.now();
-const mult = () => boosted() ? 2 : 1;
-const baseIncome = () => G.drone + 10 * G.station;
-const power = () => G.pick * mult();
-const income = () => baseIncome() * mult();
-const price = u => Math.floor(u.base * Math.pow(u.g, u.id === "pick" ? G.pick - 1 : G[u.id]));
 
-// начисляет доход дронов за прошедшее время (и пока игрок был не в игре)
-function collect() {
+const lvOf = id => G.lv[id] || 0;
+const msMult = l => 2 ** MILESTONES.filter(m => l >= m).length;
+const nextMs = l => MILESTONES.find(m => m > l);
+const planetInfo = i => PLANETS[i] || { ...PLANETS[i % PLANETS.length], name: `Сектор ${i + 1}`, e: "✴️" };
+const planetMult = () => 2 ** G.planet;
+const planetGoal = () => PLANET_FIRST_GOAL * PLANET_GOAL_GROWTH ** G.planet;
+const boosted = () => G.boostUntil > Date.now();
+const boostMult = () => boosted() ? 2 : 1;
+const chainSum = c => c.items.reduce((s, it) => s + lvOf(it.id) * it.add * msMult(lvOf(it.id)), 0);
+const power = () => (1 + chainSum(CHAINS[0])) * planetMult() * boostMult();
+const baseIncome = () => chainSum(CHAINS[1]) * planetMult();
+const income = () => baseIncome() * boostMult();
+
+function isLocked(chain, i) {
+  if (i === 0 || lvOf(chain.items[i].id) > 0) return false;
+  return lvOf(chain.items[i - 1].id) < UNLOCK_LEVEL;
+}
+function costFor(it, n) { const r = PRICE_GROWTH; return it.base * r ** lvOf(it.id) * (r ** n - 1) / (r - 1); }
+function maxCan(it) { const r = PRICE_GROWTH, c = it.base * r ** lvOf(it.id); return Math.floor(Math.log(G.crystals * (r - 1) / c + 1) / Math.log(r)); }
+function plan(it) {
+  const n = G.mode === "max" ? Math.max(1, maxCan(it)) : G.mode;
+  return { n, cost: costFor(it, n) };
+}
+
+function gain(x) { G.crystals += x; G.earnedRun += x; }
+function collect() {               // доход дронов за прошедшее время (в том числе пока игрок не в игре)
   const t = Date.now();
   const sec = Math.max(0, Math.min((t - G.lastTs) / 1000, G.offline * 3600));
   const boostSec = Math.max(0, (Math.min(t, G.boostUntil) - (t - sec * 1000)) / 1000);
   const got = baseIncome() * (sec + boostSec);
-  G.crystals += got;
-  G.lastTs = t;
+  gain(got); G.lastTs = t;
   return got;
 }
 
+// ===================================================================
+//  ОТРИСОВКА
+// ===================================================================
 function toast(text) {
   const el = $("toast"); el.textContent = text; el.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2500);
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-// ================== ОТРИСОВКА ==================
-function build() {
-  $("upgrades").innerHTML = UPG.map(u => `
-    <div class="card"><div class="ico">${u.ico}</div>
-      <div class="info"><div class="name">${u.name} · ур. ${u.id === "pick" ? G.pick : G[u.id]}</div><div class="desc">${u.desc}</div></div>
-      <button class="btn" data-up="${u.id}">💎 ${fmt(price(u))}</button></div>`).join("");
-  $("upgrades").querySelectorAll("[data-up]").forEach(b => b.onclick = () => upgrade(b.dataset.up));
+function applyTheme() {
+  const p = planetInfo(G.planet), sk = SKINS.find(k => k.id === G.skin) || SKINS[0];
+  const root = document.documentElement.style;
+  root.setProperty("--sky1", p.sky);
+  root.setProperty("--glow", sk.glow);
+  $("rock").textContent = sk.e;
+  $("rock").style.background = sk.bg;
+  $("planetChip").textContent = `${p.e} ${p.name} ×${fmt(planetMult())}`;
+}
 
+function buildUpgrades() {
+  document.querySelectorAll("#buyMode button").forEach(b => b.classList.toggle("on", String(G.mode) === b.dataset.mode));
+  let html = "";
+  for (const c of CHAINS) {
+    html += `<h2>${c.title}</h2>`;
+    c.items.forEach((it, i) => {
+      if (isLocked(c, i)) {
+        const prev = c.items[i - 1];
+        html += `<div class="card locked"><div class="tile ${c.cls}">${it.ico}</div><div class="info">
+          <div class="name">🔒 ${it.name}</div>
+          <div class="desc">Открой: <b>${prev.name}</b> до ур. ${UNLOCK_LEVEL} (${lvOf(prev.id)}/${UNLOCK_LEVEL})</div>
+          <div class="bar"><i style="width:${lvOf(prev.id) / UNLOCK_LEVEL * 100}%"></i></div></div></div>`;
+        return;
+      }
+      const l = lvOf(it.id), nm = nextMs(l);
+      const prevM = [...MILESTONES].reverse().find(m => m <= l) || 0;
+      const per = it.add * msMult(l) * planetMult();
+      html += `<div class="card"><div class="tile ${c.cls}">${it.ico}</div><div class="info">
+        <div class="name">${it.name}<span class="lvl">ур. ${l}</span></div>
+        <div class="desc">+<b>${fmt(per)}</b> ${c.unit} за уровень${msMult(l) > 1 ? ` · <span style="color:var(--good)">×${msMult(l)}</span>` : ""}</div>
+        ${nm ? `<div class="bar"><i style="width:${(l - prevM) / (nm - prevM) * 100}%"></i></div><div class="ms">×2 на ур. ${nm}</div>` : ""}
+        </div><button class="btn buy" data-buy="${it.id}"></button></div>`;
+    });
+  }
+  $("upgrades").innerHTML = html;
+}
+
+function buildPlanets() {
+  const p = planetInfo(G.planet), np = planetInfo(G.planet + 1);
+  let rows = "";
+  for (let i = 0; i <= G.planet + 2; i++) {
+    const q = planetInfo(i), st = i < G.planet ? "✓ пройдена" : i === G.planet ? "ты здесь" : "🔒";
+    rows += `<div class="prow ${i === G.planet ? "cur" : i > G.planet ? "lock" : ""}">
+      <div class="dot" style="background:${q.ball}"></div><b>${q.name}</b><span>${st} · ×${fmt(2 ** i)}</span></div>`;
+  }
+  $("planets").innerHTML = `
+    <div class="planet-hero">
+      <div class="pball" style="background:${p.ball};--glow:${p.glow}"></div>
+      <div class="pname">${p.name}</div>
+      <div class="pmult">Вся добыча ×${fmt(planetMult())}</div>
+    </div>
+    <div class="card" style="display:block">
+      <div class="name">🚀 Следующая: ${np.name}</div>
+      <div class="desc" style="margin-top:2px">Добудь на этой планете <b id="pGoalText"></b> 💎, чтобы полететь дальше.
+        Там вся добыча станет <b style="color:var(--good)">×${fmt(planetMult() * 2)}</b> навсегда.</div>
+      <div class="bar" style="height:8px"><i id="pGoalBar"></i></div>
+      <div class="note" style="margin:8px 0 10px">Кристаллы и улучшения обнулятся. Пыль, скины, склад и бонусы сохранятся.</div>
+      <button class="btn rocket" id="travel">🚀 Полететь: ${np.name}</button>
+    </div>
+    <h2>🗺 Карта полёта</h2><div class="plist">${rows}</div>`;
+}
+
+function buildShop() {
   $("skins").innerHTML = SKINS.map(k => {
     const owned = G.skins.includes(k.id), on = G.skin === k.id;
     return `<div class="skin ${on ? "on" : ""}" data-skin="${k.id}">
@@ -191,119 +406,208 @@ function build() {
       <div class="name" style="font-size:13px">${k.name}</div>
       <div class="p">${on ? "выбран" : owned ? "выбрать" : "✨ " + k.price}</div></div>`;
   }).join("");
-  $("skins").querySelectorAll("[data-skin]").forEach(b => b.onclick = () => pickSkin(b.dataset.skin));
-
   if (!PACKS.length) {
     $("packs").innerHTML = `<div class="note">Магазин скоро откроется ⭐</div>`;
   } else {
     const rate = PACKS[0].dust / PACKS[0].stars;
-    $("packs").innerHTML = PACKS.map(p => {
+    $("packs").innerHTML = PACKS.map((p, i) => {
       const bonus = Math.round((p.dust / p.stars / rate - 1) * 100);
-      return `<div class="card"><div class="ico">${p.emoji}</div>
-        <div class="info"><div class="name">${p.name}${bonus > 0 ? `<span class="badge">+${bonus}%</span>` : ""}</div>
-        <div class="desc">${fmt(p.dust)} ✨ звёздной пыли</div></div>
+      const best = i === PACKS.length - 1 ? `<span class="badge hot">Выгодно</span>` : bonus > 0 ? `<span class="badge">+${bonus}%</span>` : "";
+      return `<div class="card"><div class="tile dusty">${p.emoji}</div>
+        <div class="info"><div class="name">${p.name}${best}</div><div class="desc">${fmt(p.dust)} ✨ звёздной пыли</div></div>
         <button class="btn star" data-pack="${p.id}">⭐ ${p.stars}</button></div>`;
     }).join("");
-    $("packs").querySelectorAll("[data-pack]").forEach(b => b.onclick = () => buyPack(PACKS.find(p => p.id === b.dataset.pack)));
   }
-
-  const look = SKINS.find(k => k.id === G.skin) || SKINS[0];
-  $("rock").textContent = look.e;
-  $("rock").style.background = look.bg;
-  $("rock").style.boxShadow = `0 0 60px ${look.glow}88, inset 0 -12px 30px #0006`;
-
   const maxed = G.offline >= OFFLINE_MAX;
   $("buyBoost").textContent = "✨ " + BOOST_PRICE;
   $("offDesc").textContent = `Дроны копают без тебя: ${G.offline} ч` + (maxed ? " (максимум)" : ` → ${G.offline + OFFLINE_STEP} ч`);
   $("buyOffline").textContent = maxed ? "Макс." : "✨ " + OFFLINE_PRICE;
 }
 
+function goalText() {
+  for (const c of CHAINS) for (let i = 1; i < c.items.length; i++) {
+    if (isLocked(c, i) && !isLocked(c, i - 1)) {
+      const prev = c.items[i - 1];
+      return `🎯 Цель: открыть <b>${c.items[i].ico} ${c.items[i].name}</b> — ${prev.name} ${lvOf(prev.id)}/${UNLOCK_LEVEL}`;
+    }
+  }
+  return `🎯 Цель: полёт на <b>${planetInfo(G.planet + 1).name}</b> — ${Math.min(100, Math.floor(G.earnedRun / planetGoal() * 100))}%`;
+}
+
+function build() { applyTheme(); buildUpgrades(); buildPlanets(); buildShop(); render(); }
+
 function render() {
   $("crystals").textContent = fmt(G.crystals);
   $("dust").textContent = fmt(G.dust);
   $("power").textContent = fmt(power());
   $("income").textContent = fmt(income());
-  document.querySelectorAll("[data-up]").forEach(b => b.disabled = G.crystals < price(UPG.find(u => u.id === b.dataset.up)));
+  for (const b of document.querySelectorAll("[data-buy]")) {
+    const it = CHAINS.flatMap(c => c.items).find(x => x.id === b.dataset.buy);
+    const { n, cost } = plan(it);
+    const h = `<small>×${n}</small>💎 ${fmt(cost)}`;
+    if (b.innerHTML !== h) b.innerHTML = h;
+    b.disabled = G.crystals < cost;
+  }
   $("buyBoost").disabled = G.dust < BOOST_PRICE;
   $("buyOffline").disabled = G.offline >= OFFLINE_MAX || G.dust < OFFLINE_PRICE;
   const left = G.boostUntil - Date.now();
   $("boostBar").style.display = left > 0 ? "block" : "none";
-  if (left > 0) $("boostBar").textContent = "⚡ x2 ещё " + hm(left);
+  if (left > 0) $("boostBar").textContent = "⚡ Ускорение ×2 · ещё " + hm(left);
   const dl = G.lastDaily + DAILY_CD - Date.now();
   $("daily").disabled = dl > 0;
   $("daily").textContent = dl > 0 ? "🎁 Бонус через " + hm(dl) : `🎁 Забрать бонус (+${DAILY_DUST} ✨)`;
+  $("goal").innerHTML = goalText();
+  if ($("pGoalBar")) {
+    $("pGoalBar").style.width = Math.min(100, G.earnedRun / planetGoal() * 100) + "%";
+    $("pGoalText").textContent = `${fmt(Math.min(G.earnedRun, planetGoal()))} / ${fmt(planetGoal())}`;
+    $("travel").disabled = G.earnedRun < planetGoal();
+  }
 }
 
-function update() { build(); render(); save(); }
+function update() { build(); save(); }
 
-// ================== ДЕЙСТВИЯ ==================
+// ===================================================================
+//  ДЕЙСТВИЯ
+// ===================================================================
 $("rock").addEventListener("pointerdown", e => {
-  G.crystals += power(); render(); haptic("light");
+  const g = power(); gain(g); render(); haptic("light");
+  const r = $("rock"); r.classList.add("hit"); setTimeout(() => r.classList.remove("hit"), 80);
   const f = document.createElement("div");
-  f.className = "float"; f.textContent = "+" + fmt(power());
-  f.style.left = (e.clientX - 20) + "px"; f.style.top = (e.clientY - 30) + "px";
+  f.className = "float"; f.textContent = "+" + fmt(g);
+  f.style.left = (e.clientX - 24) + "px"; f.style.top = (e.clientY - 40) + "px";
   document.body.appendChild(f); setTimeout(() => f.remove(), 900);
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement("div"), a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 50;
+    s.className = "shard"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+    s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 650);
+  }
 });
 
-function upgrade(id) {
-  const u = UPG.find(x => x.id === id), p = price(u);
-  if (G.crystals < p) return say("Не хватает кристаллов 💎");
-  G.crystals -= p; G[id]++; haptic("medium"); update();
-}
+$("buyMode").addEventListener("click", e => {
+  const m = e.target.dataset.mode; if (!m) return;
+  G.mode = m === "max" ? "max" : Number(m); buildUpgrades(); render(); save();
+});
+
+$("upgrades").addEventListener("click", e => {
+  const b = e.target.closest("[data-buy]"); if (!b) return;
+  const it = CHAINS.flatMap(c => c.items).find(x => x.id === b.dataset.buy);
+  const { n, cost } = plan(it);
+  if (G.crystals < cost) return;
+  const before = lvOf(it.id);
+  G.crystals -= cost; G.lv[it.id] = before + n; haptic("medium");
+  const ms = MILESTONES.filter(m => before < m && m <= before + n).length;
+  const unlocked = CHAINS.find(c => c.items.includes(it));
+  const nextIt = unlocked.items[unlocked.items.indexOf(it) + 1];
+  if (nextIt && before < UNLOCK_LEVEL && before + n >= UNLOCK_LEVEL && lvOf(nextIt.id) === 0) toast(`🔓 Открыто: ${nextIt.ico} ${nextIt.name}!`);
+  else if (ms) toast(`🔥 ${it.name}: добыча ×${2 ** ms}!`);
+  update();
+});
+
+$("planets").addEventListener("click", e => {
+  if (e.target.id !== "travel" || G.earnedRun < planetGoal()) return;
+  const np = planetInfo(G.planet + 1);
+  ask(`Полететь на ${np.name}? Кристаллы и улучшения обнулятся, но вся добыча навсегда станет ×${fmt(planetMult() * 2)}.`, ok => {
+    if (!ok) return;
+    G.planet++; G.crystals = 0; G.earnedRun = 0; G.lv = {};
+    try { tg.HapticFeedback.notificationOccurred("success"); } catch (err) {}
+    toast(`🚀 Добро пожаловать: ${np.name}!`); showTab("mine"); update();
+  });
+});
 
 $("daily").onclick = () => {
   if (Date.now() - G.lastDaily < DAILY_CD) return;
-  const bonus = Math.max(200, baseIncome() * 600);
-  G.lastDaily = Date.now(); G.dust += DAILY_DUST; G.crystals += bonus;
+  const bonus = Math.max(200, baseIncome() * 600, power() * 50);
+  G.lastDaily = Date.now(); G.dust += DAILY_DUST; gain(bonus);
   toast(`🎁 +${DAILY_DUST} ✨ и +${fmt(bonus)} 💎`); haptic("medium"); update();
 };
-
 $("buyBoost").onclick = () => {
   if (G.dust < BOOST_PRICE) return say("Не хватает звёздной пыли ✨");
-  collect(); G.dust -= BOOST_PRICE;
-  G.boostUntil = Math.max(G.boostUntil, Date.now()) + BOOST_MS;
-  toast("⚡ Ускорение x2 включено!"); update();
+  collect(); G.dust -= BOOST_PRICE; G.boostUntil = Math.max(G.boostUntil, Date.now()) + BOOST_MS;
+  toast("⚡ Ускорение ×2 включено!"); update();
 };
-
 $("buyOffline").onclick = () => {
   if (G.offline >= OFFLINE_MAX) return;
   if (G.dust < OFFLINE_PRICE) return say("Не хватает звёздной пыли ✨");
   G.dust -= OFFLINE_PRICE; G.offline += OFFLINE_STEP; toast("🏗 Склад расширен!"); update();
 };
-
-function pickSkin(id) {
-  const k = SKINS.find(s => s.id === id);
-  if (!G.skins.includes(id)) {
+$("skins").addEventListener("click", e => {
+  const el = e.target.closest("[data-skin]"); if (!el) return;
+  const k = SKINS.find(s => s.id === el.dataset.skin);
+  if (!G.skins.includes(k.id)) {
     if (G.dust < k.price) return say("Не хватает звёздной пыли ✨");
-    G.dust -= k.price; G.skins.push(id); toast(`🪐 Новый скин: ${k.name}!`);
+    G.dust -= k.price; G.skins.push(k.id); toast(`🪐 Новый скин: ${k.name}!`);
   }
-  G.skin = id; haptic("medium"); update();
-}
-
-function buyPack(p) {
-  if (!tg || !tg.initData || !tg.openInvoice) return say("Покупки работают только внутри Telegram");
+  G.skin = k.id; haptic("medium"); update();
+});
+$("packs").addEventListener("click", e => {
+  const b = e.target.closest("[data-pack]"); if (!b) return;
+  const p = PACKS.find(x => x.id === b.dataset.pack);
+  if (!inTG || !tg.openInvoice) return say("Покупки работают только внутри Telegram");
   tg.openInvoice(p.link, status => {
     if (status === "paid") {
       G.dust += p.dust; update();
-      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch (err) {}
       toast(`🎉 +${fmt(p.dust)} ✨ звёздной пыли!`);
-    } else if (status === "failed") {
-      say("Оплата не прошла. Магазин может быть временно закрыт — попробуй позже.");
-    }
+    } else if (status === "failed") say("Оплата не прошла. Магазин может быть временно закрыт — попробуй позже.");
   });
-}
+});
 
 function showTab(name) {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
-  for (const t of ["mine", "up", "shop"]) $("tab-" + t).hidden = t !== name;
+  for (const t of ["mine", "up", "planets", "shop"]) $("tab-" + t).hidden = t !== name;
+  $("tab-" + name).parentElement.scrollTop = 0;
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-$("dustPill").onclick = () => showTab("shop");
+$("dustChip").onclick = () => showTab("shop");
+$("planetChip").onclick = () => showTab("planets");
+$("goal").onclick = () => showTab(goalText().includes("полёт") ? "planets" : "up");
 
-// ================== СТАРТ ==================
+// ===================================================================
+//  ЗВЁЗДНОЕ НЕБО
+// ===================================================================
+(function starfield() {
+  const cv = $("stars"), cx = cv.getContext("2d");
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, d, stars = [], shoot = null;
+  function resize() {
+    d = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+    stars = Array.from({ length: 130 }, () => ({ x: Math.random() * W, y: Math.random() * H,
+      r: (Math.random() * 1.3 + .3) * d, v: (Math.random() * .12 + .02) * d, t: Math.random() * 6.3 }));
+  }
+  function frame() {
+    if (!document.hidden) {
+      cx.clearRect(0, 0, W, H);
+      cx.fillStyle = "#fff";
+      for (const s of stars) {
+        if (!calm) { s.t += .03; s.y += s.v; if (s.y > H) s.y = 0; }
+        cx.globalAlpha = .3 + .7 * Math.abs(Math.sin(s.t));
+        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.3); cx.fill();
+      }
+      if (!calm && !shoot && Math.random() < .004) shoot = { x: W * (.3 + Math.random() * .7), y: H * Math.random() * .35, life: 1 };
+      if (shoot) {
+        const g = cx.createLinearGradient(shoot.x, shoot.y, shoot.x + 90 * d, shoot.y - 45 * d);
+        g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        cx.globalAlpha = shoot.life; cx.strokeStyle = g; cx.lineWidth = 2 * d;
+        cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x + 90 * d, shoot.y - 45 * d); cx.stroke();
+        shoot.x -= 12 * d; shoot.y += 6 * d; shoot.life -= .025;
+        if (shoot.life <= 0) shoot = null;
+      }
+      cx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener("resize", resize); resize(); frame();
+})();
+
+// ===================================================================
+//  СТАРТ
+// ===================================================================
 load().then(() => {
   const got = collect();
-  update();
+  build(); save();
   if (got >= 1) toast(`🤖 Пока тебя не было, дроны добыли ${fmt(got)} 💎`);
   let wasBoosted = boosted();
   setInterval(() => {
