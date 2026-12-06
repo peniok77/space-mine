@@ -38,11 +38,11 @@
   #boostBar { display:none; margin:8px auto 0; width:fit-content; background:linear-gradient(135deg,#ff7a00,#ff3d6e); border-radius:999px;
               padding:4px 12px; font-size:12px; font-weight:800; box-shadow:0 0 18px #ff5a3d66; }
 
-  main { flex:1; overflow-y:auto; padding:6px 16px 18px; -webkit-overflow-scrolling:touch; }
+  main { flex:1; overflow-y:auto; overflow-x:hidden; padding:6px 16px 18px; -webkit-overflow-scrolling:touch; }
   section[hidden] { display:none !important; }
 
   /* ---------- шахта ---------- */
-  #tab-mine { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:8px 0; }
+  #tab-mine { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:8px 0; }
   .row2 { display:flex; gap:8px; width:100%; max-width:360px; }
   .row2 .btn { flex:1; padding:12px 8px; font-size:13.5px; }
   .btn.friend { background:linear-gradient(135deg,#5ab0ff,#3a5cff); box-shadow:0 6px 20px #3a7cff44; }
@@ -50,7 +50,7 @@
   .task .bar { flex:1; margin:0; height:6px; }
   .task.ok { color:var(--good); }
   .task.ok .bar i { background:var(--good); }
-  .orb { position:relative; width:min(56vw,220px); aspect-ratio:1; margin:12% 0 10%; }
+  .orb { position:relative; width:min(62vw,240px); aspect-ratio:1; }
   .ring { position:absolute; pointer-events:none; inset:-13%; border-radius:50%; border:2px dashed rgba(255,255,255,.12); animation:spin 50s linear infinite; }
   .ring.r2 { inset:-27%; border:1px solid rgba(255,255,255,.07); animation-duration:80s; animation-direction:reverse; }
   .ring.r2::after { content:""; position:absolute; top:12%; left:12%; width:10px; height:10px; border-radius:50%; background:#cfd6ff; box-shadow:0 0 10px #cfd6ff; }
@@ -131,10 +131,13 @@
   .prow span:last-child { margin-left:auto; color:var(--muted); text-align:right; }
 
   /* ---------- магазин ---------- */
-  .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(98px,1fr)); gap:8px; margin-bottom:6px; }
-  .skin { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 6px 10px; text-align:center; cursor:pointer; }
+  .skins { display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+  .skin { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px 12px; display:flex; align-items:center; gap:12px; cursor:pointer; }
   .skin.on { border-color:var(--gem); box-shadow:0 0 0 1px var(--gem) inset, 0 0 18px #5ef0ff33; }
-  .skin .ball { width:64px; height:64px; margin:0 auto 4px; }
+  .skin .ball { width:60px; height:60px; flex-shrink:0; }
+  .skin .sp { margin-left:auto; text-align:right; font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap; }
+  .skin .sp.go { color:var(--dust); }
+  .skin .perk { color:var(--good); font-size:12.5px; font-weight:600; }
   .skin .ball svg.ast { animation:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
   .skin .p { font-size:12px; color:var(--muted); }
   .badge { display:inline-block; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:6px; background:#3ecf8e22; color:var(--good); margin-left:5px; vertical-align:1px; }
@@ -154,7 +157,53 @@
            z-index:9; max-width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   #toast.show { transform:translate(-50%,0); }
 
-  @media (prefers-reduced-motion: reduce) { .ring, svg.ast, #rock::before { animation:none; } }
+  nav button { position:relative; }
+  nav .dot { position:absolute; top:3px; left:calc(50% + 8px); width:10px; height:10px; border-radius:50%; background:#ff3d6e; border:2px solid #0a0d24; display:none; }
+  #eventBar { display:none; margin:6px auto 0; width:fit-content; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:800; color:#fff; box-shadow:0 0 18px var(--evc,#fff4); background:var(--evc,#5ee0ff); text-shadow:0 1px 2px rgba(0,0,0,.4); }
+  .bar.big { height:9px; margin:8px 0 4px; }
+  .btn.sm { padding:8px 10px; font-size:12.5px; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btns .btn { flex:1; min-width:120px; }
+  .lvh, .lv { display:grid; grid-template-columns:34px 1fr 1fr; gap:6px; align-items:stretch; margin-bottom:6px; }
+  .lvh { color:var(--muted); font-size:11.5px; font-weight:800; text-align:center; margin-top:10px; }
+  .ln { display:grid; place-items:center; font-weight:800; font-size:13px; color:var(--muted); font-family:Unbounded,sans-serif; }
+  .ln.reach { color:var(--gem); }
+  .rw { border-radius:12px; padding:8px 6px; text-align:center; font-size:12.5px; font-weight:800; background:var(--card); border:1px solid var(--line); color:var(--muted); min-height:38px; display:flex; align-items:center; justify-content:center; line-height:1.2; }
+  .rw.can { color:#fff; border-color:var(--good); background:linear-gradient(135deg,#1c6b4d,#15503a); box-shadow:0 0 14px #3ecf8e55; cursor:pointer; }
+  .rw.got { opacity:.45; }
+  .rw.got::after { content:" ✓"; color:var(--good); }
+  .rw.paid { border-color:#ffd76a33; }
+  .rw.paid.can { background:linear-gradient(135deg,#7a5410,#5a3c0a); border-color:var(--dust); box-shadow:0 0 14px #ffd76a55; }
+  .rw.nopass { opacity:.6; }
+  .rw.nopass::before { content:"🔒 "; }
+  .rw.skinr { color:var(--text); }
+  .ach { align-items:center; }
+  .ach.done .tile { filter:none; }
+  .ach:not(.done) .tile { filter:grayscale(.7); opacity:.8; }
+  .ach.claimed { opacity:.5; }
+  .top { display:grid; grid-template-columns:30px 1fr auto; gap:8px; align-items:center; padding:9px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); margin-bottom:6px; font-size:13px; }
+  .top.me { border-color:var(--gem); box-shadow:0 0 14px #5ef0ff33; }
+  .top .r { font-family:Unbounded,sans-serif; font-weight:800; text-align:center; }
+  .top .pl { color:var(--muted); font-size:12px; text-align:right; }
+  .row-sw { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 0; font-weight:700; }
+  .sw { width:48px; height:28px; border-radius:999px; background:#2a3060; position:relative; border:none; cursor:pointer; flex-shrink:0; transition:background .2s; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .sw.on { background:var(--good); } .sw.on::after { transform:translateX(20px); }
+  #comet { position:fixed; top:20%; left:-90px; width:70px; height:70px; z-index:6; border:none; background:none; padding:0; cursor:pointer; animation:fly 7.5s linear forwards; }
+  #comet svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 0 10px #ffd76a); animation:tw .5s ease-in-out infinite alternate; }
+  @keyframes fly { 0% { transform:translate(0,0); } 40% { transform:translate(45vw,70px); } 100% { transform:translate(calc(100vw + 160px),-20px); } }
+  @keyframes tw { to { transform:scale(1.12); } }
+  #modal { position:fixed; inset:0; z-index:20; background:rgba(4,6,20,.82); display:flex; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #modal[hidden] { display:none !important; }
+  .mbox { background:linear-gradient(180deg,#1b2160,#0f1340); border:1px solid var(--line); border-radius:24px; padding:18px 16px; width:100%; max-width:340px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .mbox h3 { font-family:Unbounded,sans-serif; margin:0 0 4px; font-size:17px; }
+  .wheelwrap { position:relative; width:250px; height:250px; margin:16px auto 10px; }
+  .wheelwrap::before { content:"▼"; position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-size:26px; color:#ff3d6e; z-index:2; text-shadow:0 2px 6px #000; }
+  .wheel { width:100%; height:100%; border-radius:50%; border:6px solid #ffd76a; box-shadow:0 0 30px #ffb34755, inset 0 0 20px rgba(0,0,0,.4); position:relative; transition:transform 4.2s cubic-bezier(.12,.7,.1,1); }
+  .wl { position:absolute; inset:0; text-align:center; padding-top:14px; font-weight:800; font-size:14px; text-shadow:0 1px 3px #000; }
+  .wres { min-height:44px; font-weight:800; font-size:16px; margin:6px 0; }
+  .banner { background:linear-gradient(135deg,#3b1d7a,#7a2a9a); border-color:#d06cff66; }
+  @media (prefers-reduced-motion: reduce) { .ring, svg.ast, #rock::before, #comet { animation:none; } }
 </style>
 </head>
 <body>
@@ -168,6 +217,7 @@
   <div class="total"><span>💎</span><b class="num" id="crystals">0</b></div>
   <div class="rates"><span>⛏ <b id="power">1</b> за удар</span><span>🤖 <b id="income">0</b>/сек</span></div>
   <div id="boostBar"></div>
+  <div id="eventBar"></div>
 </header>
 
 <main>
@@ -176,9 +226,8 @@
       <div class="ring r2"></div><div class="ring"></div>
       <button id="rock" aria-label="Копать"></button>
     </div>
-    <div class="row2"><button class="btn big gift" id="daily"></button><button class="btn big friend" id="invite">👥 Позвать друга</button></div>
+    <button class="btn big gift" id="daily"></button>
     <div class="goal" id="goal"></div>
-    <div class="goal" id="tasks"></div>
   </section>
 
   <section id="tab-up" hidden>
@@ -193,16 +242,29 @@
     <div id="planets"></div>
   </section>
 
+  <section id="tab-rewards" hidden>
+    <div class="seg" id="rwMode"><button data-rw="season" class="on">🎟 Сезон</button><button data-rw="ach">🏅 Достижения</button><button data-rw="top">📊 Рейтинг</button></div>
+    <div id="rwBody"></div>
+  </section>
+
   <section id="tab-shop" hidden>
+    <div id="starter"></div>
+    <h2>🆓 Бесплатная пыль</h2>
+    <div id="wheelCard"></div>
+    <div class="card" style="display:block" id="tasks"></div>
+    <div class="card"><div class="tile dusty">👥</div><div class="info"><div class="name">Позвать друга</div><div class="desc">Ты получишь <b>+50 ✨</b>, друг <b>+25 ✨</b></div></div><button class="btn friend" id="invite">Позвать</button></div>
     <h2>✨ За звёздную пыль</h2>
     <div class="card"><div class="tile dusty">⚡</div><div class="info"><div class="name">Ускорение ×2</div><div class="desc">Вся добыча в 2 раза больше на 1 час</div></div><button class="btn dustb" id="buyBoost"></button></div>
     <div class="card"><div class="tile dusty">🏗</div><div class="info"><div class="name">Склад дронов</div><div class="desc" id="offDesc"></div></div><button class="btn dustb" id="buyOffline"></button></div>
     <h2>👑 Навсегда</h2>
     <div id="perks"></div>
     <h2>🪐 Скины астероида</h2>
+    <div class="note" style="margin:-4px 0 8px;text-align:left">У каждого скина свой бонус. Он работает, пока скин надет.</div>
     <div class="skins" id="skins"></div>
     <h2>⭐ Купить звёздную пыль</h2>
     <div id="packs"></div>
+    <h2>⚙️ Настройки</h2>
+    <div class="card" style="display:block" id="settings"></div>
     <div class="note">Оплата через Telegram Stars. Пыль также даётся бесплатно: в ежедневном бонусе 🎁, за задания 📋, за друзей 👥 и за каждую новую планету 🚀</div>
   </section>
 </main>
@@ -211,9 +273,11 @@
   <button data-tab="mine" class="on"><span class="i">⛏️</span>Шахта</button>
   <button data-tab="up"><span class="i">🛠</span>Улучшения</button>
   <button data-tab="planets"><span class="i">🚀</span>Планеты</button>
-  <button data-tab="shop"><span class="i">✨</span>Магазин</button>
+  <button data-tab="rewards"><span class="i">🏆</span>Награды<span class="dot"></span></button>
+  <button data-tab="shop"><span class="i">✨</span>Магазин<span class="dot"></span></button>
 </nav>
 <div id="toast"></div>
+<div id="modal" hidden><div class="mbox" id="mbox"></div></div>
 
 <script>
 // ===================================================================
@@ -325,77 +389,269 @@ const TASKS = [
 // Покупки за пыль навсегда
 const PERM = [ { m: 2, p: 1500 }, { m: 3, p: 4000 }, { m: 5, p: 10000 } ];   // вечный множитель всей добычи
 const AUTO_PRICE = 800, AUTO_TAPS = 3;                                       // нанобот-кликер: ударов в секунду
+// У каждого скина есть польза — она работает, пока скин надет. Можно переключаться в любой момент.
+// click — к силе удара, idle — к автодобыче, all — ко всей добыче, crit — шанс удара ×5, offline — часы склада, dust — шанс найти ✨
+// src: shop — за пыль, ach — за достижение, season — награда сезона, starter — стартовый набор
 const SKINS = [
-  { id: "stone",  name: "Камень",    price: 0,   glow: "#8f82ff" },
-  { id: "lava",   name: "Лава",      price: 150, glow: "#ff5a1f" },
-  { id: "ice",    name: "Лёд",       price: 150, glow: "#5ee0ff" },
-  { id: "gold",   name: "Золото",    price: 300, glow: "#ffd23f" },
-  { id: "galaxy", name: "Галактика", price: 500, glow: "#c25cff" },
+  { id: "stone",   name: "Камень",          src: "shop",   price: 0,    glow: "#8f82ff", perk: {},                          txt: "Обычный астероид" },
+  { id: "lava",    name: "Лава",            src: "shop",   price: 150,  glow: "#ff5a1f", perk: { click: .3 },               txt: "+30% к силе удара" },
+  { id: "ice",     name: "Лёд",             src: "shop",   price: 150,  glow: "#5ee0ff", perk: { idle: .3 },                txt: "+30% к автодобыче дронов" },
+  { id: "gold",    name: "Золото",          src: "shop",   price: 300,  glow: "#ffd23f", perk: { all: .15 },                txt: "+15% ко всей добыче" },
+  { id: "crystal", name: "Аметист",         src: "shop",   price: 500,  glow: "#e06cff", perk: { crit: .1, click: .15 },    txt: "10% шанс крита ×5 · +15% к удару" },
+  { id: "cyber",   name: "Киборг",          src: "shop",   price: 700,  glow: "#3affb0", perk: { idle: .25, click: .1, offline: 6 }, txt: "+25% к дронам · +10% к удару · склад +6 ч" },
+  { id: "galaxy",  name: "Галактика",       src: "shop",   price: 900,  glow: "#c25cff", perk: { all: .2, crit: .05, offline: 4 },   txt: "+20% ко всей добыче · 5% крит ×5 · склад +4 ч" },
+  { id: "void",    name: "Тёмная материя",  src: "shop",   price: 1400, glow: "#9a4dff", perk: { all: .25, crit: .08, dust: .03 },   txt: "+25% ко всей добыче · 8% крит ×5 · 3% найти ✨" },
+  { id: "meteor",  name: "Железный метеорит", src: "ach",  how: "Достижение «Долететь до планеты 10»", glow: "#ff8a3a", perk: { click: .2, crit: .03 },          txt: "+20% к удару · 3% крит ×5" },
+  { id: "pulsar",  name: "Пульсар",         src: "ach",    how: "Достижение «Долететь до планеты 25»", glow: "#6ab0ff", perk: { idle: .3, all: .1, offline: 4 }, txt: "+30% к дронам · +10% ко всему · склад +4 ч" },
+  { id: "king",    name: "Король TON 618",  src: "ach",    how: "Достижение «Долететь до TON 618»",    glow: "#ffd76a", perk: { all: .3, click: .15, idle: .15 }, txt: "+30% ко всему · +15% к удару и дронам" },
+  { id: "moon",    name: "Лунный",          src: "season", how: "Сезонный пропуск, бесплатная награда, ур. 20", glow: "#d8dcf0", perk: { click: .15, idle: .15 }, txt: "+15% к удару · +15% к дронам" },
+  { id: "dragon",  name: "Дракон",          src: "season", how: "Сезонный пропуск (платная дорожка), ур. 30",   glow: "#3affb0", perk: { all: .3, click: .15, crit: .08 }, txt: "+30% ко всему · +15% к удару · 8% крит ×5" },
+  { id: "comet",   name: "Комета",          src: "starter", how: "Стартовый набор", glow: "#7fe3ff", perk: { all: .1, click: .1 },   txt: "+10% ко всей добыче · +10% к удару" },
 ];
 const PACKS = window.PACKS || [];   // наборы за звёзды — из файла links.js
+const dustPacks = () => PACKS.filter(p => !p.kind || p.kind === "dust");
+const packOf = kind => PACKS.find(p => p.kind === kind);
+
+// ---- ссылки (впиши свои, когда они появятся) ----
+const LB_URL = "";        // адрес рейтинга (Cloudflare Worker), пока пусто — рейтинг «скоро»
+const CHANNEL_URL = "";   // ссылка на канал игры, например https://t.me/mine_news
+
+// ---- сезонный пропуск: 30 уровней, сезон длится 30 дней ----
+const SEASON_START = Date.UTC(2026, 11, 6), SEASON_LEN = 30 * 864e5;
+const LEVELS = 30, XP_LEVEL = 100, LEVEL_PRICE = 80;     // 100 опыта на уровень; купить уровень можно за 80 ✨
+const XP_TASK = 25, XP_ALLTASKS = 25, XP_DAILY = 30, XP_PLANET = 60, XP_ACH = 20;
+function rewardFree(L) {
+  if (L === 20) return { t: "skin", id: "moon" };
+  if (L === 30) return { t: "dust", v: 50 };
+  if (L % 5 === 0) return { t: "dust", v: 10 + 2 * (L / 5) };
+  if (L % 3 === 0) return { t: "boost", min: 15 };
+  return { t: "cry", min: 20 };
+}
+function rewardPaid(L) {
+  if (L === 30) return { t: "skin", id: "dragon", extra: { t: "dust", v: 100 } };
+  if (L % 5 === 0) return { t: "dust", v: 40 + 10 * (L / 5) };
+  if (L % 2 === 0) return { t: "dust", v: 20 };
+  if (L % 3 === 0) return { t: "boost", min: 30 };
+  return { t: "cry", min: 60 };
+}
+
+// ---- события на планете: на время умножают всю добычу ----
+const EVENTS = [
+  { m: 1.5, name: "Солнечный ветер",    ico: "☀️", w: 45, sec: 90, col: "#ffb347" },
+  { m: 2,   name: "Метеоритный дождь",  ico: "☄️", w: 30, sec: 60, col: "#5ee0ff" },
+  { m: 4,   name: "Квазарный всплеск",  ico: "🌠", w: 18, sec: 45, col: "#c25cff" },
+  { m: 8,   name: "Сверхновая",         ico: "💥", w: 7,  sec: 30, col: "#ff3d6e" },
+];
+const EVENT_GAP = [180, 420];     // пауза между событиями, секунд (от и до)
+
+// ---- колесо удачи ----
+const WHEEL_EXTRA = 20;           // ✨ за дополнительное вращение
+const WHEEL = [
+  { t: "cry", min: 15, l: "💎" }, { t: "dust", v: 3, l: "✨3" }, { t: "cry", min: 60, l: "💎💎" }, { t: "boost", min: 30, l: "⚡" },
+  { t: "cry", min: 15, l: "💎" }, { t: "dust", v: 10, l: "✨10" }, { t: "xp", v: 60, l: "🎟" }, { t: "dust", v: 3, l: "✨3" },
+  { t: "cry", min: 60, l: "💎💎" }, { t: "cry", min: 15, l: "💎" }, { t: "dust", v: 25, l: "✨25" }, { t: "dust", v: 40, l: "✨40" },
+];
+
+// ---- достижения ----
+const stat = k => (G.st && G.st[k]) || 0;
+const ACH = [
+  { id: "t1", ico: "👆", name: "Первые удары",     desc: "Ударь по астероиду 100 раз",    goal: 100,    cur: () => stat("taps"), dust: 5 },
+  { id: "t2", ico: "👆", name: "Опытный шахтёр",   desc: "1 000 ударов",                  goal: 1e3,    cur: () => stat("taps"), dust: 10 },
+  { id: "t3", ico: "💪", name: "Кликер-мастер",    desc: "10 000 ударов",                 goal: 1e4,    cur: () => stat("taps"), dust: 25 },
+  { id: "t4", ico: "🦾", name: "Железный палец",   desc: "100 000 ударов",                goal: 1e5,    cur: () => stat("taps"), dust: 50 },
+  { id: "p1", ico: "🚀", name: "Первый полёт",     desc: "Долети до 2-й планеты",         goal: 1,      cur: () => G.planet, dust: 5 },
+  { id: "p2", ico: "🌍", name: "За пределами системы", desc: "Долети до 6-й планеты",     goal: 5,      cur: () => G.planet, dust: 15 },
+  { id: "p3", ico: "🔭", name: "Дальний космос",   desc: "Долети до 10-й планеты",        goal: 9,      cur: () => G.planet, dust: 25, skin: "meteor" },
+  { id: "p4", ico: "🌌", name: "Межгалактический", desc: "Долети до 20-й планеты",        goal: 19,     cur: () => G.planet, dust: 35 },
+  { id: "p5", ico: "💫", name: "Повелитель звёзд", desc: "Долети до 25-й планеты",        goal: 24,     cur: () => G.planet, dust: 50, skin: "pulsar" },
+  { id: "p6", ico: "🕳️", name: "У горизонта",      desc: "Долети до 30-й планеты",        goal: 29,     cur: () => G.planet, dust: 60 },
+  { id: "p7", ico: "👑", name: "Король TON 618",   desc: "Долети до TON 618",             goal: 39,     cur: () => G.planet, dust: 100, skin: "king" },
+  { id: "s1", ico: "📅", name: "Постоянство",      desc: "Заходи 3 дня подряд",           goal: 3,      cur: () => G.streak, dust: 10 },
+  { id: "s2", ico: "🔥", name: "Неделя в космосе", desc: "Заходи 7 дней подряд",          goal: 7,      cur: () => G.streak, dust: 25 },
+  { id: "s3", ico: "🏅", name: "Ветеран",          desc: "Заходи 14 дней подряд",         goal: 14,     cur: () => G.streak, dust: 50 },
+  { id: "c1", ico: "☄️", name: "Поймал комету",    desc: "Поймай 1 комету",               goal: 1,      cur: () => stat("comets"), dust: 5 },
+  { id: "c2", ico: "☄️", name: "Охотник за кометами", desc: "Поймай 10 комет",            goal: 10,     cur: () => stat("comets"), dust: 15 },
+  { id: "c3", ico: "🌠", name: "Мастер комет",     desc: "Поймай 50 комет",               goal: 50,     cur: () => stat("comets"), dust: 30 },
+  { id: "w1", ico: "🎡", name: "Испытай удачу",    desc: "Прокрути колесо",               goal: 1,      cur: () => stat("spins"), dust: 5 },
+  { id: "w2", ico: "🎰", name: "Везунчик",         desc: "Прокрути колесо 10 раз",        goal: 10,     cur: () => stat("spins"), dust: 20 },
+  { id: "u1", ico: "🛠", name: "Улучшатель",       desc: "Купи 100 уровней улучшений",    goal: 100,    cur: () => stat("buys"), dust: 10 },
+  { id: "u2", ico: "⚙️", name: "Инженер",          desc: "Купи 1 000 уровней улучшений",  goal: 1e3,    cur: () => stat("buys"), dust: 25 },
+  { id: "k1", ico: "🪐", name: "Коллекционер",     desc: "Собери 4 скина",                goal: 4,      cur: () => G.skins.length, dust: 15 },
+  { id: "k2", ico: "🎨", name: "Галерея",          desc: "Собери 8 скинов",               goal: 8,      cur: () => G.skins.length, dust: 30 },
+  { id: "d1", ico: "📋", name: "Трудяга",          desc: "Выполни все задания дня",       goal: 1,      cur: () => stat("fullDays"), dust: 10 },
+  { id: "d2", ico: "🏆", name: "Образцовый шахтёр", desc: "Все задания дня — 7 раз",      goal: 7,      cur: () => stat("fullDays"), dust: 30 },
+  { id: "e1", ico: "⚡", name: "В потоке",         desc: "Застань 5 событий на планете",  goal: 5,      cur: () => stat("evs"), dust: 10 },
+];
 
 // ===================================================================
-//  НАРИСОВАННЫЙ АСТЕРОИД (SVG, без эмодзи)
+//  НАРИСОВАННЫЕ АСТЕРОИДЫ (SVG, без эмодзи). У каждого скина своя форма и свои детали.
 // ===================================================================
-const AST_PATH = (() => {                 // неровная «картофелина»
-  const N = 72, pts = [];
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const f1 = v => v.toFixed(1);
+// форма: smooth — плавная «картошка», poly — угловатая, spike — шипы
+const SHAPES = {
+  stone:   { base: 70, amps: [[2, 9, .6], [3, 6, 1.9], [5, 4, .3], [8, 2.5, 2.2]] },
+  lava:    { poly: true, N: 11, base: 70, jag: 9, seed: 7, off: .3 },
+  ice:     { poly: true, N: 16, base: 62, spike: 20, jag: 4, seed: 3, off: 0 },
+  gold:    { base: 66, amps: [[5, 7, .2], [7, 6, 1.1], [3, 5, 2.4], [9, 2.5, .7]] },
+  crystal: { base: 68, amps: [[2, 6, 1.4], [4, 5, .4], [6, 3, 2.1]] },
+  cyber:   { poly: true, N: 8, base: 76, jag: 2, seed: 5, off: .3927 },
+  galaxy:  { base: 72, amps: [[2, 5, 2.2], [3, 4, .5], [4, 2, 1.7]] },
+  void:    { base: 66, amps: [[3, 10, 1.1], [4, 7, 2.9], [7, 4, .8], [11, 2, 1.6]] },
+  comet:   { base: 62, amps: [[2, 6, .4], [3, 6, 2.3], [6, 3, 1.2]], sx: 1.12, sy: .9, tf: "translate(16 2) scale(.9)" },
+  meteor:  { poly: true, N: 9, base: 70, jag: 8, seed: 11, off: .6, sx: 1.08, sy: .92 },
+  pulsar:  { base: 70, amps: [[2, 3, .9], [5, 2, 1.8]] },
+  king:    { base: 66, amps: [[3, 6, .2], [5, 5, 1.5], [7, 3, 2.6]] },
+  moon:    { base: 73, amps: [[2, 3, .5], [3, 3, 2.2], [6, 1.5, 1]] },
+  dragon:  { base: 68, amps: [[2, 6, 2.3], [3, 7, .9], [5, 4, 1.4], [9, 2, 2.6]] },
+};
+const CRATERS = { stone: [9, 5, 17], lava: [7, 6, 14], ice: [7, 5, 14], gold: [8, 5, 13], crystal: [4, 6, 11], cyber: [3, 5, 8], galaxy: [8, 5, 15],
+                  void: [5, 7, 14], comet: [6, 5, 11], meteor: [0, 0, 0], pulsar: [3, 6, 10], king: [4, 6, 11], moon: [14, 4, 15], dragon: [0, 0, 0] };
+
+function bodyPath(sp, kind) {
+  const { base = 70, amps = [], N = sp.poly ? 12 : 72, poly = false, sx = 1, sy = 1, spike = 0, jag = 0, seed = 1, off = 0 } = sp;
+  const R = rng(seed * 101 + 17), pts = [];
   for (let i = 0; i < N; i++) {
-    const a = i / N * Math.PI * 2;
-    const r = 70 + 9 * Math.sin(2 * a + .6) + 6 * Math.sin(3 * a + 1.9) + 4 * Math.sin(5 * a + .3) + 2.5 * Math.sin(8 * a + 2.2);
-    pts.push([100 + r * Math.cos(a), 100 + r * Math.sin(a)]);
+    const a = off + i / N * Math.PI * 2;
+    let r = base;
+    for (const [f, m, ph] of amps) r += m * Math.sin(f * a + ph);
+    if (jag) r += (R() - .5) * 2 * jag;
+    if (spike && i % 2 === 0) r += spike * (.6 + R() * .6);
+    pts.push([100 + r * sx * Math.cos(a), 100 + r * sy * Math.sin(a)]);
   }
-  const f = v => v.toFixed(1);
+  if (poly) return "M" + pts.map(p => f1(p[0]) + " " + f1(p[1])).join("L") + "Z";
   let d = "";
   for (let i = 0; i < N; i++) {
     const p0 = pts[i], p1 = pts[(i + 1) % N], pl = pts[(i + N - 1) % N];
-    if (i === 0) d += `M${f((pl[0] + p0[0]) / 2)} ${f((pl[1] + p0[1]) / 2)}`;
-    d += `Q${f(p0[0])} ${f(p0[1])} ${f((p0[0] + p1[0]) / 2)} ${f((p0[1] + p1[1]) / 2)}`;
+    if (i === 0) d += `M${f1((pl[0] + p0[0]) / 2)} ${f1((pl[1] + p0[1]) / 2)}`;
+    d += `Q${f1(p0[0])} ${f1(p0[1])} ${f1((p0[0] + p1[0]) / 2)} ${f1((p0[1] + p1[1]) / 2)}`;
   }
   return d + "Z";
-})();
+}
+
 const AST_PAL = {
   stone:  { hi: "#cbbfb4", mid: "#8d8279", lo: "#463f39", crIn: "#3c3631", crOut: "#7c716a", rim: "#e6dbd0", spk: "rgba(0,0,0,.22)" },
   lava:   { hi: "#74503f", mid: "#3a231d", lo: "#140908", crIn: "#ffa030", crOut: "#d63a10", rim: "#ff9a60", spk: "rgba(0,0,0,.35)" },
   ice:    { hi: "#eafaff", mid: "#8fd0f0", lo: "#2b74a6", crIn: "#4f9fcc", crOut: "#c4ecfc", rim: "#ffffff", spk: "rgba(255,255,255,.4)" },
   gold:   { hi: "#fff2b0", mid: "#e8b020", lo: "#794c00", crIn: "#a06a08", crOut: "#f6d060", rim: "#fff8d0", spk: "rgba(90,50,0,.3)" },
+  crystal:{ hi: "#6a3a8a", mid: "#2e1650", lo: "#0d0518", crIn: "#e06cff", crOut: "#7a2ab0", rim: "#f0b0ff", spk: "rgba(255,255,255,.35)" },
+  cyber:  { hi: "#d4dde8", mid: "#66768a", lo: "#1a2230", crIn: "#06241a", crOut: "#3affb0", rim: "#bfefff", spk: "rgba(0,0,0,.3)" },
   galaxy: { hi: "#3c2c80", mid: "#160d44", lo: "#05020f", crIn: "#070418", crOut: "#3a2a8a", rim: "#b896ff", spk: "rgba(255,255,255,.85)" },
+  void:   { hi: "#2b1650", mid: "#0c0618", lo: "#000000", crIn: "#000000", crOut: "#4a1a8a", rim: "#c08cff", spk: "rgba(190,140,255,.5)" },
+  comet:  { hi: "#f2fcff", mid: "#7cc4e4", lo: "#21506e", crIn: "#3a86b0", crOut: "#d6f4ff", rim: "#ffffff", spk: "rgba(255,255,255,.5)" },
+  meteor: { hi: "#9aa0aa", mid: "#454a54", lo: "#121418", crIn: "#1c1f26", crOut: "#7a808c", rim: "#ff9a50", spk: "rgba(255,255,255,.14)" },
+  pulsar: { hi: "#bfe8ff", mid: "#3a68d8", lo: "#0a1450", crIn: "#10206a", crOut: "#7ab0ff", rim: "#e8f6ff", spk: "rgba(255,255,255,.5)" },
+  king:   { hi: "#6a5630", mid: "#241a0a", lo: "#050300", crIn: "#120c02", crOut: "#a07a24", rim: "#ffd76a", spk: "rgba(255,215,106,.5)" },
+  moon:   { hi: "#fbfbff", mid: "#b4b8c8", lo: "#555b70", crIn: "#6c7288", crOut: "#e4e7f2", rim: "#ffffff", spk: "rgba(0,0,0,.12)" },
+  dragon: { hi: "#86ffc4", mid: "#1fa874", lo: "#05402e", crIn: "#04382a", crOut: "#5af0aa", rim: "#d0ffe8", spk: "rgba(0,0,0,.2)" },
 };
+
 let astN = 0;
 function asteroidSVG(skin) {
-  const k = AST_PAL[skin] ? skin : "stone", P = AST_PAL[k], id = "a" + (++astN);
-  const craters = [[70, 78, 16, 13, -20], [128, 68, 10, 8, 15], [112, 124, 19, 15, 10], [70, 130, 9, 7, 0],
-                   [142, 110, 8, 7, 0], [96, 94, 6, 5, 0], [152, 86, 5, 4, 0], [56, 104, 6, 5, 0]];
-  const dots = [[82, 60, 1.6], [110, 52, 1.2], [150, 64, 1.4], [168, 100, 1.2], [160, 140, 1.6], [128, 150, 1.3], [92, 156, 1.5],
-                [58, 148, 1.2], [48, 118, 1.4], [44, 84, 1.2], [100, 70, 1.1], [140, 90, 1.1], [84, 112, 1.3], [120, 100, 1.1], [100, 140, 1.2]];
+  const k = AST_PAL[skin] ? skin : "stone", P = AST_PAL[k], S = SHAPES[k], id = "a" + (++astN), R = rng(k.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  const d = bodyPath(S), tf = S.tf || "";
   const spark = (x, y, s) => `<path d="M${x} ${y - s}L${x + s / 4} ${y - s / 4}L${x + s} ${y}L${x + s / 4} ${y + s / 4}L${x} ${y + s}L${x - s / 4} ${y + s / 4}L${x - s} ${y}L${x - s / 4} ${y - s / 4}Z" fill="#fff" fill-opacity=".9"/>`;
-  const under = k === "galaxy" ? `<g filter="url(#${id}n)"><ellipse cx="80" cy="85" rx="55" ry="30" fill="#ff4fd8" fill-opacity=".5" transform="rotate(-25 80 85)"/>
-      <ellipse cx="125" cy="118" rx="50" ry="26" fill="#4fd8ff" fill-opacity=".42" transform="rotate(20 125 118)"/>
-      <ellipse cx="100" cy="100" rx="38" ry="20" fill="#9a5cff" fill-opacity=".6"/></g>` : "";
-  const cr = craters.map(([cx, cy, rx, ry, rot]) => `<g transform="rotate(${rot} ${cx} ${cy})"${k === "lava" ? ` filter="url(#${id}g)"` : ""}>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id}c)"/>
-      <ellipse cx="${cx - .8}" cy="${cy - 1}" rx="${rx}" ry="${ry}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/>
-      <ellipse cx="${cx + 1}" cy="${cy + 1.3}" rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/></g>`).join("");
-  const spk = dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${P.spk}"/>`).join("");
-  let extra = "";
+  const spike = (ang, len, w, fill, stroke) => {          // шип/кристалл, торчащий из камня (ang — от «вверх» по часовой)
+    const a = ang * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), px = -uy, py = ux, b = 64;
+    const bx = 100 + ux * b, by = 100 + uy * b, tx = 100 + ux * (b + len), ty = 100 + uy * (b + len);
+    return `<polygon points="${f1(bx + px * w)},${f1(by + py * w)} ${f1(tx + px * w * .25)},${f1(ty + py * w * .25)} ${f1(tx - px * w * .25)},${f1(ty - py * w * .25)} ${f1(bx - px * w)},${f1(by - py * w)}" fill="${fill}" stroke="${stroke || "none"}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  };
+  // --- кратеры ---
+  const [cn, cmin, cmax] = CRATERS[k], cr = [];
+  for (let t = 0; t < cn * 12 && cr.length < cn; t++) {
+    const a = R() * 6.283, rr = Math.sqrt(R()) * 52, r = cmin + R() * (cmax - cmin) * (R() < .3 ? 1 : .55);
+    const x = 100 + rr * Math.cos(a), y = 100 + rr * Math.sin(a);
+    if (cr.every(c => Math.hypot(c[0] - x, c[1] - y) > c[2] + r + 2)) cr.push([x, y, r, r * (.72 + R() * .22), R() * 180 - 90]);
+  }
+  const craters = cr.map(([cx, cy, rx, ry, rot]) => `<g transform="rotate(${f1(rot)} ${f1(cx)} ${f1(cy)})"${k === "lava" ? ` filter="url(#${id}g)"` : ""}>
+      <ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="url(#${id}c)"/>
+      <ellipse cx="${f1(cx - .8)}" cy="${f1(cy - 1)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/>
+      <ellipse cx="${f1(cx + 1)}" cy="${f1(cy + 1.3)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/></g>`).join("");
+  let dots = "";
+  for (let i = 0; i < 16; i++) dots += `<circle cx="${f1(45 + R() * 110)}" cy="${f1(45 + R() * 110)}" r="${f1(1 + R() * .9)}" fill="${P.spk}"/>`;
+  let back = "", under = "", extra = "";
+  // --- особые детали каждого скина ---
   if (k === "lava") extra = `<g filter="url(#${id}g)" stroke="#ff8a1a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M52 66L72 90L66 112L90 130L86 152"/><path d="M128 56L116 82L136 100L130 128L146 152"/><path d="M92 96L112 106L108 124"/></g>
       <g stroke="#ffe08a" stroke-width=".9" fill="none" stroke-linecap="round"><path d="M52 66L72 90L66 112L90 130L86 152"/><path d="M128 56L116 82L136 100L130 128L146 152"/></g>`;
-  if (k === "ice") extra = `<polygon points="52,72 104,46 92,98" fill="#fff" fill-opacity=".17"/><polygon points="120,60 168,92 126,118" fill="#fff" fill-opacity=".13"/>
-      <polygon points="70,140 118,122 100,168" fill="#fff" fill-opacity=".15"/>${spark(70, 66, 9)}${spark(146, 128, 7)}${spark(104, 150, 5)}`;
+  if (k === "ice") extra = `<polygon points="52,72 104,46 92,98" fill="#fff" fill-opacity=".2"/><polygon points="120,60 168,92 126,118" fill="#fff" fill-opacity=".14"/>
+      <polygon points="70,140 118,122 100,168" fill="#fff" fill-opacity=".16"/><path d="M60 100L100 100L130 70M100 100L112 140" stroke="#fff" stroke-opacity=".5" stroke-width="1" fill="none"/>${spark(70, 66, 9)}${spark(146, 128, 7)}${spark(104, 150, 5)}`;
   if (k === "gold") extra = `<path d="M10 170L130 10L160 10L40 180Z" fill="#fff" fill-opacity=".2"/><path d="M60 190L175 40L188 44L80 196Z" fill="#fff" fill-opacity=".12"/>
-      ${spark(64, 70, 9)}${spark(138, 120, 7)}${spark(108, 156, 5)}`;
-  if (k === "galaxy") extra = `<g fill="#fff">${[[60, 70, 1.8], [118, 60, 2.2], [150, 100, 1.6], [90, 140, 2], [132, 142, 1.5], [74, 108, 1.3], [104, 90, 1.4]]
-      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>${spark(122, 62, 7)}${spark(76, 134, 6)}`;
-  return `<svg class="ast" viewBox="0 0 200 200" aria-hidden="true"><defs>
+      <g fill="#fff6c0" fill-opacity=".55">${[[70, 70, 9], [122, 64, 7], [140, 118, 8], [88, 138, 7], [58, 112, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>${spark(64, 70, 9)}${spark(138, 120, 7)}${spark(108, 156, 5)}`;
+  if (k === "galaxy") {
+    under = `<g filter="url(#${id}n)"><ellipse cx="80" cy="85" rx="55" ry="30" fill="#ff4fd8" fill-opacity=".5" transform="rotate(-25 80 85)"/>
+      <ellipse cx="125" cy="118" rx="50" ry="26" fill="#4fd8ff" fill-opacity=".42" transform="rotate(20 125 118)"/><ellipse cx="100" cy="100" rx="38" ry="20" fill="#9a5cff" fill-opacity=".6"/></g>`;
+    extra = `<g fill="#fff">${Array.from({ length: 14 }, () => `<circle cx="${f1(45 + R() * 110)}" cy="${f1(45 + R() * 110)}" r="${f1(.8 + R() * 1.4)}"/>`).join("")}</g>${spark(122, 62, 7)}${spark(76, 134, 6)}`;
+  }
+  if (k === "crystal") {        // аметистовая друза: кристаллы торчат из камня
+    const cl = [[-70, 30, 12], [-40, 44, 14], [-12, 36, 11], [18, 50, 15], [48, 38, 12], [78, 30, 11], [120, 24, 9], [200, 22, 9]];
+    back = cl.map(([a, l, w]) => spike(a, l, w, `url(#${id}x)`, "rgba(255,255,255,.55)")).join("");
+    extra = `<g stroke="#f6d0ff" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linejoin="round"><path d="M70 150L86 120L108 128L100 160Z"/><path d="M118 142L132 116L150 126L140 150Z"/></g>${spark(88, 120, 8)}${spark(134, 118, 6)}${spark(60, 90, 5)}`;
+  }
+  if (k === "cyber") {          // стальная станция: плиты, огни, антенна
+    back = `<path d="M100 28V6" stroke="#9fb4c8" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="6" r="4.2" fill="#3affb0"/><circle cx="100" cy="6" r="8" fill="#3affb0" fill-opacity=".25"/>
+      <path d="M176 84l16-6M176 116l16 6" stroke="#9fb4c8" stroke-width="3" stroke-linecap="round"/>`;
+    extra = `<g stroke="#0c1520" stroke-opacity=".75" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M30 100H170M100 30V170M54 54L146 146M146 54L54 146"/><circle cx="100" cy="100" r="40"/></g>
+      <g fill="#9fb4c8" fill-opacity=".5">${[[70, 70], [130, 70], [70, 130], [130, 130]].map(([x, y]) => `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3"/>`).join("")}</g>
+      <g fill="#3affb0" filter="url(#${id}g)">${[[58, 100], [142, 100], [100, 58], [100, 142]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4"/>`).join("")}</g>
+      <circle cx="100" cy="100" r="14" fill="#06241a" stroke="#3affb0" stroke-width="2.4" filter="url(#${id}g)"/><circle cx="100" cy="100" r="5" fill="#b6ffe6"/>`;
+  }
+  if (k === "void") {           // тёмная материя: диск и летающие обломки
+    back = [[24, 46, 11], [176, 58, 8], [168, 162, 12], [34, 152, 7], [100, 14, 6]].map(([x, y, s], i) =>
+      `<polygon points="${x - s},${y} ${x},${y - s * .8} ${x + s * .9},${y + s * .2} ${x + s * .2},${y + s}" fill="${P.mid}" stroke="${P.rim}" stroke-opacity=".6" stroke-width="1.4" transform="rotate(${i * 40} ${x} ${y})"/>`).join("");
+    extra = `<g filter="url(#${id}g)" fill="none" stroke-linecap="round"><ellipse cx="100" cy="100" rx="78" ry="26" stroke="#c08cff" stroke-width="3.4" transform="rotate(-24 100 100)" stroke-opacity=".9"/>
+      <ellipse cx="100" cy="100" rx="64" ry="20" stroke="#ff9af0" stroke-width="1.6" transform="rotate(-24 100 100)" stroke-opacity=".7"/>
+      <ellipse cx="100" cy="100" rx="48" ry="14" stroke="#7a4dff" stroke-width="1.4" transform="rotate(-24 100 100)" stroke-opacity=".8"/></g>`;
+  }
+  if (k === "comet") {          // комета: ледяное ядро с хвостом
+    back = `<path d="M70 66L-8 28L10 80L-14 112L12 132L-6 176L72 130Z" fill="url(#${id}t)"/><path d="M60 90L-4 76M62 104L-12 110M66 118L-2 146" stroke="#bff0ff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>`;
+    extra = `<polygon points="62,70 108,50 98,92" fill="#fff" fill-opacity=".25"/>${spark(78, 74, 8)}${spark(128, 100, 6)}`;
+  }
+  if (k === "meteor") {         // железный метеорит: «отпечатки пальцев» и оплавленный край
+    let dn = "";
+    for (let t = 0, n = 0; t < 120 && n < 22; t++) {
+      const a = R() * 6.283, rr = Math.sqrt(R()) * 56, r = 6 + R() * 8, x = 100 + rr * Math.cos(a), y = 100 + rr * Math.sin(a);
+      dn += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(r * .7)}" transform="rotate(${f1(R() * 180)} ${f1(x)} ${f1(y)})" fill="#000" fill-opacity=".22" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>`; n++;
+    }
+    extra = dn + `<path d="${d}" fill="none" stroke="#ff8a3a" stroke-opacity=".75" stroke-width="7" transform="translate(-3 -3)" filter="url(#${id}g)"/>`;
+  }
+  if (k === "pulsar") {         // пульсар: два луча и кольцо
+    back = `<path d="M100 100L72 -44H128Z" fill="url(#${id}t)"/><path d="M100 100L72 244H128Z" fill="url(#${id}t)"/>`;
+    extra = `<g fill="none" filter="url(#${id}g)"><ellipse cx="100" cy="100" rx="66" ry="14" stroke="#bfe8ff" stroke-width="2.4" stroke-opacity=".85"/><ellipse cx="100" cy="100" rx="50" ry="10" stroke="#7ab0ff" stroke-width="1.4" stroke-opacity=".7"/></g>
+      <circle cx="100" cy="100" r="16" fill="#fff" fill-opacity=".85" filter="url(#${id}n)"/>${spark(100, 100, 12)}`;
+  }
+  if (k === "king") {           // корона и золотые прожилки
+    back = [[-62, 36, 13], [-32, 50, 14], [0, 58, 15], [32, 50, 14], [62, 36, 13]].map(([a, l, w]) => spike(a, l, w, `url(#${id}x)`, "#fff2b0")).join("") +
+      [[0, 58]].map(() => `<circle cx="100" cy="${f1(100 - 64 - 62)}" r="5" fill="#ff3a3a" stroke="#fff2b0" stroke-width="1.4"/>`).join("");
+    extra = `<g stroke="#ffd76a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}g)"><path d="M46 96L74 112L68 140L98 150"/><path d="M154 88L128 108L140 134L120 158"/><path d="M96 74L108 96"/></g>${spark(78, 76, 8)}${spark(138, 130, 6)}`;
+  }
+  if (k === "moon") {           // Луна: тёмные «моря» и россыпь кратеров
+    extra = `<g fill="#6c7288" fill-opacity=".34"><ellipse cx="82" cy="84" rx="30" ry="22" transform="rotate(-20 82 84)"/><ellipse cx="128" cy="116" rx="26" ry="18" transform="rotate(25 128 116)"/><ellipse cx="102" cy="142" rx="18" ry="10"/></g>
+      <g stroke="#fff" stroke-opacity=".5" stroke-width="1" fill="none"><path d="M56 70L24 40M142 66L170 36M100 40L100 6"/></g>`;
+  }
+  if (k === "dragon") {         // дракон: чешуя, рога и янтарный глаз
+    back = `<path d="M64 54Q42 22 14 12Q30 40 22 62Q44 62 74 62Z" fill="url(#${id}x)" stroke="#d0ffe8" stroke-opacity=".7" stroke-width="1.4"/><path d="M136 54Q158 22 186 12Q170 40 178 62Q156 62 126 62Z" fill="url(#${id}x)" stroke="#d0ffe8" stroke-opacity=".7" stroke-width="1.4"/>`;
+    extra = `<rect x="0" y="0" width="200" height="200" fill="url(#${id}p)"/>
+      <g><ellipse cx="100" cy="98" rx="26" ry="15" fill="#06130e" stroke="#9affc8" stroke-width="2"/><ellipse cx="100" cy="98" rx="20" ry="11" fill="#ffc83a" filter="url(#${id}g)"/><ellipse cx="100" cy="98" rx="4" ry="11" fill="#1a0a00"/><circle cx="94" cy="93" r="2.4" fill="#fff"/></g>
+      <path d="M62 138Q100 158 138 138" stroke="#06130e" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  }
+  const defs = `<defs>
     <radialGradient id="${id}b" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="${P.hi}"/><stop offset=".55" stop-color="${P.mid}"/><stop offset="1" stop-color="${P.lo}"/></radialGradient>
     <radialGradient id="${id}c" cx="60%" cy="62%" r="70%"><stop offset="0" stop-color="${P.crIn}"/><stop offset="1" stop-color="${P.crOut}"/></radialGradient>
     <radialGradient id="${id}s" cx="30%" cy="26%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".58"/></radialGradient>
-    <clipPath id="${id}k"><path d="${AST_PATH}"/></clipPath>
+    <linearGradient id="${id}x" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${P.mid}"/><stop offset="1" stop-color="${k === "king" ? "#ffe27a" : k === "dragon" ? "#eafff4" : "#ffd6ff"}"/></linearGradient>
+    <linearGradient id="${id}t" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#bff0ff" stop-opacity=".85"/><stop offset="1" stop-color="#bff0ff" stop-opacity="0"/></linearGradient>
+    <pattern id="${id}p" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M0 12Q8 0 16 12M-8 6Q0 -6 8 6M8 6Q16 -6 24 6" fill="none" stroke="#04382a" stroke-opacity=".5" stroke-width="1.4"/></pattern>
+    <clipPath id="${id}k"><path d="${d}"/></clipPath>
     <filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="${id}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-    <path d="${AST_PATH}" fill="url(#${id}b)"/>
-    <g clip-path="url(#${id}k)">${under}${cr}${spk}${extra}<path d="${AST_PATH}" fill="url(#${id}s)"/></g>
-    <path d="${AST_PATH}" fill="none" stroke="${P.rim}" stroke-opacity=".38" stroke-width="1.6"/></svg>`;
+    <filter id="${id}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+  const inner = `<path d="${d}" fill="url(#${id}b)"/><g clip-path="url(#${id}k)">${under}${craters}${dots}${extra}<path d="${d}" fill="url(#${id}s)"/></g>
+    <path d="${d}" fill="none" stroke="${P.rim}" stroke-opacity=".4" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const body = tf ? `<g transform="${tf}">${inner}</g>` : inner;
+  return `<svg class="ast" viewBox="0 0 200 200" aria-hidden="true">${defs}${back}${body}</svg>`;
 }
 
 // ===================================================================
@@ -410,9 +666,11 @@ const say = m => (inTG && tg.showAlert) ? tg.showAlert(m) : alert(m);
 const ask = (m, cb) => (inTG && tg.showConfirm) ? tg.showConfirm(m, cb) : cb(confirm(m));
 
 const SAVE_KEY = "save_v1";
-const DEFAULT = { v: 4, crystals: 0, dust: 0, lv: {}, planet: 0, earnedRun: 0, boostUntil: 0, offline: 8,
+const DEFAULT = { v: 5, crystals: 0, dust: 0, lv: {}, planet: 0, earnedRun: 0, boostUntil: 0, offline: 8,
                   skin: "stone", skins: ["stone"], lastTs: Date.now(), lastDaily: 0, mode: 1, perm: 0, auto: false,
-                  streak: 0, tasks: null, gifts: [], botName: "" };
+                  streak: 0, tasks: null, gifts: [], botName: "",
+                  xp: 0, season: null, pass: false, fClaimed: [], pClaimed: [], ach: [], st: {}, lastSpin: "", starter: false,
+                  event: null, nextEvent: 0, sound: true, board: true };
 let G = { ...DEFAULT, lv: {} };
 
 function migrate(o) {             // перенос прогресса из прошлых версий игры
@@ -420,6 +678,7 @@ function migrate(o) {             // перенос прогресса из пр
                   planet: 0, earnedRun: o.crystals || 0 };
   if (o.v < 3) o = { ...o, v: 3, perm: 0, auto: false };
   if (o.v < 4) o = { ...o, v: 4, streak: o.lastDaily ? 1 : 0, tasks: null, gifts: [], botName: "" };
+  if (o.v < 5) o = { ...o, v: 5 };
   return o;
 }
 function save() {
@@ -430,7 +689,7 @@ function save() {
 function load() {
   return new Promise(res => {
     const local = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
-    const use = raw => { try { if (raw) G = { ...DEFAULT, ...migrate(JSON.parse(raw)) }; G.lv = G.lv || {}; } catch (e) {} res(); };
+    const use = raw => { try { if (raw) G = { ...DEFAULT, ...migrate(JSON.parse(raw)) }; G.lv = G.lv || {}; G.st = G.st || {}; G.ach = G.ach || []; G.fClaimed = G.fClaimed || []; G.pClaimed = G.pClaimed || []; if (!G.skins.includes("stone")) G.skins.push("stone"); } catch (e) {} res(); };
     if (!cloud) return use(local());
     try { cloud.getItem(SAVE_KEY, (err, val) => use(!err && val ? val : local())); } catch (e) { use(local()); }
   });
@@ -462,11 +721,14 @@ const boostMult = () => boosted() ? 2 : 1;
 const chainSum = c => c.items.reduce((s, it) => s + lvOf(it.id) * it.add * (c.kind === "tech" ? 1 : msMult(lvOf(it.id))), 0);
 const techMult = () => 1 + chainSum(CHAINS[2]);
 const permMult = () => G.perm ? PERM[G.perm - 1].m : 1;
-const globalMult = () => planetMult() * techMult() * permMult();
+const curSkin = () => SKINS.find(k => k.id === G.skin) || SKINS[0];
+const pk = () => curSkin().perk || {};
+const globalMult = () => planetMult() * techMult() * permMult() * (1 + (pk().all || 0));
 const clickSum = () => 1 + chainSum(CHAINS[0]);
-const power = () => clickSum() * globalMult() * boostMult();
-const baseIncome = () => (chainSum(CHAINS[1]) + (G.auto ? AUTO_TAPS * clickSum() : 0)) * globalMult();
-const income = () => baseIncome() * boostMult();
+const eventMult = () => (G.event && G.event.until > Date.now()) ? G.event.m : 1;
+const power = () => clickSum() * globalMult() * boostMult() * eventMult() * (1 + (pk().click || 0));
+const baseIncome = () => (chainSum(CHAINS[1]) * (1 + (pk().idle || 0)) + (G.auto ? AUTO_TAPS * clickSum() * (1 + (pk().click || 0)) : 0)) * globalMult();
+const income = () => baseIncome() * boostMult() * eventMult();
 
 function isLocked(chain, i) {
   if (i === 0 || lvOf(chain.items[i].id) > 0) return false;
@@ -490,9 +752,9 @@ function checkTasks() {
   ensureTasks();
   for (const t of TASKS) {
     if (G.tasks.done.includes(t.id) || G.tasks[t.id] < t.need()) continue;
-    G.tasks.done.push(t.id); G.dust += TASK_DUST;
+    G.tasks.done.push(t.id); G.dust += TASK_DUST; gainXP(XP_TASK);
     const all = G.tasks.done.length === TASKS.length;
-    if (all) G.dust += TASKS_ALL_DUST;
+    if (all) { G.dust += TASKS_ALL_DUST; gainXP(XP_ALLTASKS); G.st.fullDays = stat("fullDays") + 1; }
     toast(all ? `🏆 Все задания дня! +${TASK_DUST + TASKS_ALL_DUST} ✨` : `📋 Задание выполнено: +${TASK_DUST} ✨`);
     try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
     save();
@@ -502,11 +764,204 @@ const streakNext = () => (G.lastDaily && Date.now() - G.lastDaily <= STREAK_LOSE
 const streakDust = day => STREAK[Math.min(day, STREAK.length) - 1];
 function collect() {               // доход дронов за прошедшее время (в том числе пока игрок не в игре)
   const t = Date.now();
-  const sec = Math.max(0, Math.min((t - G.lastTs) / 1000, G.offline * 3600));
+  const sec = Math.max(0, Math.min((t - G.lastTs) / 1000, (G.offline + (pk().offline || 0)) * 3600));
   const boostSec = Math.max(0, (Math.min(t, G.boostUntil) - (t - sec * 1000)) / 1000);
-  const got = baseIncome() * (sec + boostSec);
+  let evSec = 0;
+  if (G.event) evSec = Math.max(0, (Math.min(t, G.event.until) - Math.max(G.event.start || 0, t - sec * 1000)) / 1000);
+  const got = baseIncome() * (sec + boostSec + (G.event ? (G.event.m - 1) * evSec * (boosted() ? 2 : 1) : 0));
   gain(got); G.lastTs = t;
   return got;
+}
+
+// ===================================================================
+//  ЗВУКИ (рисуются на лету, файлов нет)
+// ===================================================================
+let AC = null;
+function tone(f, d, type, v, slide, delay) {
+  const t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + d);
+  g.gain.setValueAtTime(v || .06, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .03);
+}
+const SOUNDS = {
+  tap:   () => tone(170 + Math.random() * 70, .09, "triangle", .08, .55),
+  crit:  () => { tone(520, .1, "square", .045); tone(780, .1, "square", .045, 0, .07); tone(1040, .2, "square", .045, 0, .14); },
+  buy:   () => { tone(440, .09, "sine", .08); tone(660, .16, "sine", .08, 0, .08); },
+  claim: () => { tone(660, .08, "triangle", .08); tone(880, .08, "triangle", .08, 0, .07); tone(1320, .2, "triangle", .08, 0, .14); },
+  up:    () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .16, "triangle", .08, 0, i * .08)); },
+  comet: () => { tone(1200, .5, "sine", .06, .4); tone(1800, .4, "sine", .04, .5, .05); },
+  event: () => { tone(300, .5, "sawtooth", .04, 3); tone(600, .5, "triangle", .05, 2, .12); },
+  tick:  () => tone(950, .025, "square", .03),
+  win:   () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .22, "triangle", .08, 0, i * .09)); },
+  nope:  () => tone(160, .18, "sawtooth", .05, .6),
+};
+function snd(k) {
+  if (!G.sound) return;
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); SOUNDS[k] && SOUNDS[k](); } catch (e) {}
+}
+
+// ===================================================================
+//  НАГРАДЫ, СЕЗОН, ДОСТИЖЕНИЯ, СОБЫТИЯ
+// ===================================================================
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const skinName = id => (SKINS.find(s => s.id === id) || {}).name || id;
+const cryAmount = min => Math.max(50 * min, baseIncome() * 60 * min, power() * 2 * min);
+function giveReward(r) {
+  if (r.t === "dust") G.dust += r.v;
+  else if (r.t === "boost") G.boostUntil = Math.max(G.boostUntil, Date.now()) + r.min * 60e3;
+  else if (r.t === "cry") gain(cryAmount(r.min));
+  else if (r.t === "xp") gainXP(r.v);
+  else if (r.t === "skin" && !G.skins.includes(r.id)) G.skins.push(r.id);
+  if (r.extra) giveReward(r.extra);
+}
+function rewardLabel(r) {
+  const base = r.t === "dust" ? `✨ ${r.v}` : r.t === "boost" ? `⚡ ×2 · ${r.min} мин` : r.t === "cry" ? `💎 ${r.min} мин добычи` : r.t === "xp" ? `🎟 ${r.v} опыта` : `🪐 ${skinName(r.id)}`;
+  return r.extra ? base + " + " + rewardLabel(r.extra) : base;
+}
+const setHTML = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+
+// --- сезон ---
+const seasonId = () => Math.floor((Date.now() - SEASON_START) / SEASON_LEN);
+const seasonLeft = () => SEASON_START + (seasonId() + 1) * SEASON_LEN - Date.now();
+function ensureSeason() {
+  const s = seasonId();
+  if (G.season !== s) { G.season = s; G.xp = 0; G.pass = false; G.fClaimed = []; G.pClaimed = []; }
+}
+const seasonLevel = () => Math.min(LEVELS, Math.floor(G.xp / XP_LEVEL));
+function gainXP(n) {
+  ensureSeason(); const b = seasonLevel();
+  G.xp = Math.min(LEVELS * XP_LEVEL, G.xp + n);
+  const a = seasonLevel();
+  if (a > b) { toast(`🎟 Сезонный уровень ${a}!`); snd("up"); }
+}
+function claimSeason(track, L) {
+  ensureSeason();
+  const arr = track === "f" ? G.fClaimed : G.pClaimed;
+  if (L > seasonLevel() || arr.includes(L) || (track === "p" && !G.pass)) return false;
+  arr.push(L); giveReward(track === "f" ? rewardFree(L) : rewardPaid(L));
+  return true;
+}
+function seasonClaimable() {
+  let n = 0; const lv = seasonLevel();
+  for (let L = 1; L <= lv; L++) { if (!G.fClaimed.includes(L)) n++; if (G.pass && !G.pClaimed.includes(L)) n++; }
+  return n;
+}
+
+// --- достижения ---
+const achDone = a => a.cur() >= a.goal;
+const achClaimable = () => ACH.filter(a => achDone(a) && !G.ach.includes(a.id));
+let achSeen = null;
+function checkAch() {
+  const now = achClaimable();
+  if (achSeen === null) { achSeen = new Set(now.map(a => a.id)); return; }
+  for (const a of now) if (!achSeen.has(a.id)) {
+    achSeen.add(a.id); toast(`🏆 Достижение: ${a.name}! Забери награду во вкладке «Награды»`); snd("claim");
+  }
+}
+function claimAch(a) {
+  if (!achDone(a) || G.ach.includes(a.id)) return;
+  G.ach.push(a.id); G.dust += a.dust; if (a.skin && !G.skins.includes(a.skin)) G.skins.push(a.skin);
+  gainXP(XP_ACH); snd("claim"); haptic("medium");
+  toast(`🏆 ${a.name}: +${a.dust} ✨` + (a.skin ? ` и скин «${skinName(a.skin)}»!` : ""));
+}
+
+// --- события на планете ---
+function startEvent(ev, sec, name) {
+  const now = Date.now();
+  if (G.event && G.event.until > now && G.event.m >= ev.m) return false;
+  G.event = { m: ev.m, name: name || ev.name, ico: ev.ico, col: ev.col, start: now, until: now + (sec || ev.sec) * 1000 };
+  return true;
+}
+function tickEvents() {
+  const now = Date.now();
+  if (G.event && G.event.until <= now) G.event = null;
+  if (G.event || now < G.nextEvent) return;
+  let r = Math.random() * EVENTS.reduce((s, e) => s + e.w, 0), ev = EVENTS[0];
+  for (const e of EVENTS) { if ((r -= e.w) < 0) { ev = e; break; } }
+  startEvent(ev);
+  G.nextEvent = G.event.until + (EVENT_GAP[0] + Math.random() * (EVENT_GAP[1] - EVENT_GAP[0])) * 1000;
+  G.st.evs = stat("evs") + 1;
+  toast(`${ev.ico} ${ev.name}: вся добыча ×${ev.m} на ${ev.sec} с!`); snd("event"); haptic("heavy"); save();
+}
+
+// --- кометы ---
+let cometNext = Date.now() + 25e3;
+function spawnComet() {
+  const b = document.createElement("button"); b.id = "comet"; b.setAttribute("aria-label", "Комета");
+  b.innerHTML = `<svg viewBox="0 0 70 70"><defs><linearGradient id="cmg" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd76a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs>
+    <path d="M40 26L-18 8L4 32L-22 40L6 46L-10 66L42 44Z" fill="url(#cmg)"/><circle cx="46" cy="35" r="15" fill="#fff4c0"/><circle cx="46" cy="35" r="10" fill="#ffc83a"/><circle cx="42" cy="31" r="3.4" fill="#fff"/></svg>`;
+  b.addEventListener("pointerdown", ev => { ev.stopPropagation(); catchComet(b, ev); });
+  b.addEventListener("animationend", () => b.remove());
+  document.body.appendChild(b);
+}
+function catchComet(b, ev) {
+  b.remove(); G.st.comets = stat("comets") + 1; haptic("heavy"); snd("comet");
+  const r = Math.random();
+  if (r < .65) { const a = Math.max(300, baseIncome() * 150, power() * 60); gain(a); toast(`☄️ Комета! +${fmt(a)} 💎`); }
+  else if (r < .85) { startEvent({ m: 2, ico: "☄️", col: "#ffb347", sec: 60 }, 60, "Подарок кометы"); toast("☄️ Комета подарила ×2 ко всей добыче на минуту!"); }
+  else { const d = 1 + Math.floor(Math.random() * 3); G.dust += d; toast(`☄️ В комете была звёздная пыль: +${d} ✨`); }
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("div"), a = Math.random() * 6.283, d = 40 + Math.random() * 70;
+    s.className = "shard"; s.style.background = "#ffd76a"; s.style.left = ev.clientX + "px"; s.style.top = ev.clientY + "px";
+    s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 650);
+  }
+  update();
+}
+function tickComet() {
+  if (document.hidden || $("tab-mine").hidden || $("comet") || Date.now() < cometNext) return;
+  spawnComet(); cometNext = Date.now() + (40 + Math.random() * 70) * 1000;
+}
+
+// --- колесо удачи ---
+let wheelRot = 0, spinning = false;
+const freeSpin = () => G.lastSpin !== today();
+function openWheel() {
+  const cols = ["#5b3fd0", "#2b8bd8", "#c0398f", "#e08a1e", "#1f9d73", "#b8325a"];
+  const grad = WHEEL.map((w, i) => `${cols[i % cols.length]} ${i * 30}deg ${(i + 1) * 30}deg`).join(",");
+  $("mbox").innerHTML = `<h3>🎡 Колесо удачи</h3><div class="note" style="margin:0">Бесплатно раз в день, потом ${WHEEL_EXTRA} ✨ за вращение</div>
+    <div class="wheelwrap"><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${wheelRot}deg)">
+      ${WHEEL.map((w, i) => `<div class="wl" style="transform:rotate(${i * 30 + 15}deg)">${w.l}</div>`).join("")}</div></div>
+    <div class="wres" id="wres"></div>
+    <div class="btns"><button class="btn gift" id="spinBtn"></button><button class="btn dustb" id="closeBtn">Закрыть</button></div>`;
+  $("modal").hidden = false; refreshSpinBtn();
+  $("spinBtn").onclick = doSpin; $("closeBtn").onclick = () => { if (!spinning) $("modal").hidden = true; };
+}
+function refreshSpinBtn() {
+  const b = $("spinBtn"); if (!b) return;
+  b.textContent = freeSpin() ? "🎡 Крутить бесплатно" : `🎡 Ещё раз за ${WHEEL_EXTRA} ✨`;
+  b.disabled = spinning || (!freeSpin() && G.dust < WHEEL_EXTRA);
+}
+function doSpin() {
+  if (spinning) return;
+  const free = freeSpin();
+  if (!free) { if (G.dust < WHEEL_EXTRA) return say("Не хватает звёздной пыли ✨"); G.dust -= WHEEL_EXTRA; }
+  else G.lastSpin = today();
+  spinning = true; refreshSpinBtn(); $("wres").textContent = "";
+  const i = Math.floor(Math.random() * WHEEL.length);
+  wheelRot += 360 * 5 + (((360 - (i * 30 + 15)) - (wheelRot % 360)) % 360 + 360) % 360;
+  $("wheel").style.transform = `rotate(${wheelRot}deg)`;
+  for (let k = 0, at = 0; k < 28; k++) { at += 60 + k * k * .5; setTimeout(() => snd("tick"), at); }
+  setTimeout(() => {
+    const w = WHEEL[i]; giveReward(w); G.st.spins = stat("spins") + 1; spinning = false;
+    snd("win"); haptic("heavy");
+    if ($("wres")) $("wres").textContent = "Выпало: " + rewardLabel(w);
+    refreshSpinBtn(); update();
+  }, 4400);
+}
+
+// --- рейтинг ---
+let lbData = null, lbBusy = false, lbLast = 0;
+async function lbSync(force) {
+  if (!LB_URL || !inTG || lbBusy || (!force && Date.now() - lbLast < 45e3)) return;
+  lbBusy = true; lbLast = Date.now();
+  try {
+    const r = await fetch(LB_URL.replace(/\/$/, "") + "/sync", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData, planet: G.planet, earned: G.earnedRun, show: !!G.board }) });
+    if (r.ok) lbData = await r.json();
+  } catch (e) {}
+  lbBusy = false;
 }
 
 // ===================================================================
@@ -597,25 +1052,40 @@ function buildShop() {
       <div class="name">Нанобот-кликер</div>
       <div class="desc">Сам бьёт по астероиду <b>${AUTO_TAPS} раза в секунду</b> — навсегда</div></div>
       <button class="btn dustb" data-perk="auto">${G.auto ? "Куплено ✓" : "✨ " + AUTO_PRICE}</button></div>`;
-  $("skins").innerHTML = SKINS.map(k => {
-    const owned = G.skins.includes(k.id), on = G.skin === k.id;
-    return `<div class="skin ${on ? "on" : ""}" data-skin="${k.id}">
-      <div class="ball">${asteroidSVG(k.id)}</div>
-      <div class="name" style="font-size:13px">${k.name}</div>
-      <div class="p">${on ? "выбран" : owned ? "выбрать" : "✨ " + k.price}</div></div>`;
-  }).join("");
-  if (!PACKS.length) {
+  const groups = [["shop", "🛒 Из магазина"], ["ach", "🏆 За достижения"], ["season", "🎟 Сезонные награды"], ["starter", "🚀 Особый"]];
+  setHTML($("skins"), groups.map(([src, title]) => `<div class="note" style="text-align:left;margin:10px 2px 0;font-weight:800">${title}</div>` +
+    SKINS.filter(k => k.src === src).map(k => {
+      const owned = G.skins.includes(k.id), on = G.skin === k.id;
+      const sp = on ? "✓ надет" : owned ? "надеть" : k.src === "shop" ? "✨ " + k.price : "🔒";
+      return `<div class="skin ${on ? "on" : ""}" data-skin="${k.id}">
+        <div class="ball">${asteroidSVG(k.id)}</div>
+        <div class="info"><div class="name">${k.name}</div><div class="perk">${k.txt}</div>${owned || k.src === "shop" ? "" : `<div class="desc" style="font-size:11.5px">${k.how}</div>`}</div>
+        <div class="sp ${owned || k.src !== "shop" ? "" : "go"}">${sp}</div></div>`;
+    }).join("")).join(""));
+  const dp = dustPacks();
+  if (!dp.length) {
     $("packs").innerHTML = `<div class="note">Магазин скоро откроется ⭐</div>`;
   } else {
-    const rate = PACKS[0].dust / PACKS[0].stars;
-    $("packs").innerHTML = PACKS.map((p, i) => {
+    const rate = dp[0].dust / dp[0].stars;
+    $("packs").innerHTML = dp.map((p, i) => {
       const bonus = Math.round((p.dust / p.stars / rate - 1) * 100);
-      const best = i === PACKS.length - 1 ? `<span class="badge hot">Выгодно</span>` : bonus > 0 ? `<span class="badge">+${bonus}%</span>` : "";
+      const best = i === dp.length - 1 ? `<span class="badge hot">Выгодно</span>` : bonus > 0 ? `<span class="badge">+${bonus}%</span>` : "";
       return `<div class="card"><div class="tile dusty">${p.emoji}</div>
         <div class="info"><div class="name">${p.name}${best}</div><div class="desc">${fmt(p.dust)} ✨ звёздной пыли</div></div>
         <button class="btn star" data-pack="${p.id}">⭐ ${p.stars}</button></div>`;
     }).join("");
   }
+  const sp = packOf("starter");
+  setHTML($("starter"), sp && !G.starter ? `<div class="card banner"><div class="tile dusty">🚀</div><div class="info">
+      <div class="name">Стартовый набор<span class="badge hot">один раз</span></div>
+      <div class="desc"><b>${fmt(sp.dust)} ✨</b> + скин «Комета» (+10% к добыче) + ускорение ×2 на 24 часа</div></div>
+      <button class="btn star" data-pack="${sp.id}">⭐ ${sp.stars}</button></div>` : "");
+  setHTML($("wheelCard"), `<div class="card"><div class="tile dusty">🎡</div><div class="info"><div class="name">Колесо удачи</div>
+      <div class="desc">${freeSpin() ? "Бесплатное вращение уже ждёт!" : "Бесплатное вращение будет завтра"}</div></div>
+      <button class="btn ${freeSpin() ? "gift" : "dustb"}" id="openWheel">${freeSpin() ? "Крутить" : "✨ " + WHEEL_EXTRA}</button></div>`);
+  setHTML($("settings"), `<div class="row-sw"><span>🔊 Звуки</span><button class="sw ${G.sound ? "on" : ""}" data-sw="sound"></button></div>` +
+    (LB_URL ? `<div class="row-sw"><span>📊 Показывать моё имя в рейтинге</span><button class="sw ${G.board ? "on" : ""}" data-sw="board"></button></div>` : "") +
+    (CHANNEL_URL ? `<div class="btns"><button class="btn sm" id="openChannel">📣 Наш канал: новости и конкурсы</button></div>` : ""));
   const maxed = G.offline >= OFFLINE_MAX;
   $("buyBoost").textContent = "✨ " + BOOST_PRICE;
   $("offDesc").textContent = `Дроны копают без тебя: ${G.offline} ч` + (maxed ? " (максимум)" : ` → ${G.offline + OFFLINE_STEP} ч`);
@@ -632,7 +1102,63 @@ function goalText() {
   return `🎯 Цель: полёт на <b>${planetInfo(G.planet + 1).name}</b> — ${Math.min(100, Math.floor(G.earnedRun / planetGoal() * 100))}%`;
 }
 
-function build() { applyTheme(); buildUpgrades(); buildPlanets(); buildShop(); render(); }
+let rwMode = "season";
+function buildRewards() {
+  document.querySelectorAll("#rwMode button").forEach(b => b.classList.toggle("on", b.dataset.rw === rwMode));
+  ensureSeason();
+  let h = "";
+  if (rwMode === "season") {
+    const lv = seasonLevel(), pp = packOf("pass"), days = Math.max(0, Math.ceil(seasonLeft() / 864e5));
+    const inLv = lv >= LEVELS ? XP_LEVEL : G.xp % XP_LEVEL;
+    h += `<div class="card" style="display:block"><div class="name">🎟 Сезон ${seasonId() + 1} <span class="badge">${days} дн. до конца</span>${G.pass ? `<span class="badge hot">пропуск есть</span>` : ""}</div>
+      <div class="desc" style="margin-top:2px">Уровень <b>${lv}</b> из ${LEVELS}</div>
+      <div class="bar big"><i style="width:${lv >= LEVELS ? 100 : inLv / XP_LEVEL * 100}%"></i></div>
+      <div class="ms">Опыт даёт: задания дня (+${XP_TASK}), ежедневный бонус (+${XP_DAILY}), полёт на планету (+${XP_PLANET}), достижения (+${XP_ACH})</div>
+      <div class="btns">${G.pass ? "" : (pp ? `<button class="btn star" data-act="buypass">⭐ ${pp.stars} · Пропуск</button>` : `<button class="btn dustb" disabled>Пропуск скоро</button>`)}
+        <button class="btn dustb" data-act="buylevel" ${lv >= LEVELS || G.dust < LEVEL_PRICE ? "disabled" : ""}>+1 уровень · ✨ ${LEVEL_PRICE}</button>
+        <button class="btn gift" data-act="claimall" ${seasonClaimable() ? "" : "disabled"}>Забрать всё (${seasonClaimable()})</button></div>
+      ${G.pass ? "" : `<div class="note" style="margin:8px 0 0">Пропуск открывает платную дорожку: <b>~690 ✨</b>, ускорения и скин «Дракон» (ур. 30). Бесплатная дорожка работает у всех.</div>`}</div>
+      <div class="lvh"><span></span><span>🆓 Бесплатно</span><span>🎟 Пропуск</span></div>`;
+    for (let L = 1; L <= LEVELS; L++) {
+      const f = rewardFree(L), pd = rewardPaid(L), reach = L <= lv;
+      const fc = G.fClaimed.includes(L) ? "got" : reach ? "can" : "";
+      const pc = G.pClaimed.includes(L) ? "got" : !G.pass ? "nopass" : reach ? "can" : "";
+      h += `<div class="lv"><div class="ln ${reach ? "reach" : ""}">${L}</div>
+        <div class="rw ${fc} ${f.t === "skin" ? "skinr" : ""}" ${fc === "can" ? `data-claim="f:${L}"` : ""}>${rewardLabel(f)}</div>
+        <div class="rw paid ${pc} ${pd.t === "skin" ? "skinr" : ""}" ${pc === "can" ? `data-claim="p:${L}"` : ""}>${rewardLabel(pd)}</div></div>`;
+    }
+  } else if (rwMode === "ach") {
+    const list = [...ACH].sort((a, b) => (G.ach.includes(a.id) - G.ach.includes(b.id)) || (achDone(b) - achDone(a)));
+    h += `<div class="note" style="margin:2px 0 10px">Выполнено: <b>${G.ach.length}</b> из ${ACH.length}. За некоторые дают эксклюзивные скины 🪐</div>`;
+    for (const a of list) {
+      const done = achDone(a), claimed = G.ach.includes(a.id), cur = Math.min(a.cur(), a.goal);
+      h += `<div class="card ach ${done ? "done" : ""} ${claimed ? "claimed" : ""}"><div class="tile idle">${a.ico}</div><div class="info">
+        <div class="name">${a.name}${a.skin ? `<span class="badge hot">скин</span>` : ""}</div><div class="desc">${a.desc}${a.skin ? ` · «${skinName(a.skin)}»` : ""}</div>
+        <div class="bar"><i style="width:${cur / a.goal * 100}%"></i></div><div class="ms">${fmt(cur)} / ${fmt(a.goal)}</div></div>
+        ${claimed ? `<span class="badge">✓</span>` : done ? `<button class="btn gift sm" data-ach="${a.id}">+${a.dust} ✨</button>` : `<span class="desc">✨ ${a.dust}</span>`}</div>`;
+    }
+  } else {
+    if (!LB_URL) {
+      h = `<div class="card" style="display:block"><div class="name">📊 Рейтинг скоро</div><div class="desc">Здесь будет таблица лучших шахтёров: кто дальше всех улетел и больше всех накопал. Лучшие смогут получать призы!</div></div>`;
+    } else if (!inTG) {
+      h = `<div class="note">Рейтинг работает только внутри Telegram</div>`;
+    } else if (!lbData) {
+      h = `<div class="note">Загружаем рейтинг…</div>`;
+    } else {
+      const me = lbData.me;
+      h = `<div class="card" style="display:block"><div class="name">🏅 Ты на ${me ? me.rank : "—"} месте из ${lbData.total || 0}</div>
+        <div class="desc">Рейтинг считается по самой дальней планете, а при равенстве — по прогрессу на ней. Обновляется раз в минуту.</div></div>`;
+      h += (lbData.top || []).map((r, i) => `<div class="top ${r.me ? "me" : ""}"><div class="r">${["🥇", "🥈", "🥉"][i] || i + 1}</div><div>${esc(r.n)}</div><div class="pl">${esc(planetInfo(r.p).name)}</div></div>`).join("");
+    }
+  }
+  setHTML($("rwBody"), h);
+}
+function navDots() {
+  const r = seasonClaimable() + achClaimable().length > 0, s = freeSpin();
+  document.querySelector('nav [data-tab="rewards"] .dot').style.display = r ? "block" : "none";
+  document.querySelector('nav [data-tab="shop"] .dot').style.display = s ? "block" : "none";
+}
+function build() { applyTheme(); buildUpgrades(); buildPlanets(); buildShop(); buildRewards(); render(); }
 
 function render() {
   $("crystals").textContent = fmt(G.crystals);
@@ -646,6 +1172,10 @@ function render() {
     if (b.innerHTML !== h) b.innerHTML = h;
     b.disabled = G.crystals < cost;
   }
+  const ev = G.event && G.event.until > Date.now() ? G.event : null;
+  $("eventBar").style.display = ev ? "block" : "none";
+  if (ev) { $("eventBar").style.setProperty("--evc", ev.col); $("eventBar").textContent = `${ev.ico} ${ev.name} ×${ev.m} · ${Math.ceil((ev.until - Date.now()) / 1000)} с`; }
+  navDots();
   $("buyBoost").disabled = G.dust < BOOST_PRICE;
   $("buyOffline").disabled = G.offline >= OFFLINE_MAX || G.dust < OFFLINE_PRICE;
   for (const b of document.querySelectorAll("[data-perk]")) {
@@ -679,10 +1209,13 @@ function update() { build(); save(); }
 //  ДЕЙСТВИЯ
 // ===================================================================
 $("rock").addEventListener("pointerdown", e => {
-  const g = power(); gain(g); ensureTasks(); G.tasks.taps++; render(); haptic("light");
+  let g = power(); const crit = Math.random() < (pk().crit || 0); if (crit) g *= 5;
+  if (Math.random() < (pk().dust || 0)) { G.dust++; toast("✨ Нашёл звёздную пыль! +1"); }
+  gain(g); ensureTasks(); G.tasks.taps++; G.st.taps = stat("taps") + 1; render(); haptic("light"); snd(crit ? "crit" : "tap");
   const r = $("rock"); r.classList.add("hit"); setTimeout(() => r.classList.remove("hit"), 80);
   const f = document.createElement("div");
-  f.className = "float"; f.textContent = "+" + fmt(g);
+  f.className = "float"; f.textContent = (crit ? "КРИТ ×5 +" : "+") + fmt(g);
+  if (crit) { f.style.color = "#ff9af0"; f.style.fontSize = "28px"; }
   f.style.left = (e.clientX - 24) + "px"; f.style.top = (e.clientY - 40) + "px";
   document.body.appendChild(f); setTimeout(() => f.remove(), 900);
   for (let i = 0; i < 6; i++) {
@@ -704,7 +1237,7 @@ $("upgrades").addEventListener("click", e => {
   const { n, cost } = plan(it);
   if (G.crystals < cost) return;
   const before = lvOf(it.id);
-  G.crystals -= cost; G.lv[it.id] = before + n; ensureTasks(); G.tasks.buys += n; haptic("medium");
+  G.crystals -= cost; G.lv[it.id] = before + n; ensureTasks(); G.tasks.buys += n; G.st.buys = stat("buys") + n; haptic("medium"); snd("buy");
   const chain = CHAINS.find(c => c.items.includes(it));
   const ms = chain.kind === "tech" ? 0 : MILESTONES.filter(m => before < m && m <= before + n).length;
   const nextIt = chain.items[chain.items.indexOf(it) + 1];
@@ -718,7 +1251,7 @@ $("planets").addEventListener("click", e => {
   const np = planetInfo(G.planet + 1);
   ask(`Полететь: ${np.name}? Кристаллы и улучшения обнулятся, но вся добыча навсегда станет ×${fmt(planetMult() * 2)}, и ты получишь +${PLANET_DUST} ✨.`, ok => {
     if (!ok) return;
-    G.planet++; G.crystals = 0; G.earnedRun = 0; G.lv = {}; G.dust += PLANET_DUST; G.lastTs = Date.now();
+    G.planet++; G.crystals = 0; G.earnedRun = 0; G.lv = {}; G.dust += PLANET_DUST; G.lastTs = Date.now(); gainXP(XP_PLANET); snd("win");
     try { tg.HapticFeedback.notificationOccurred("success"); } catch (err) {}
     toast(`🚀 Добро пожаловать: ${np.name}! +${PLANET_DUST} ✨`); showTab("mine"); update();
   });
@@ -728,7 +1261,7 @@ $("daily").onclick = () => {
   if (Date.now() - G.lastDaily < DAILY_CD) return;
   const bonus = Math.max(200, baseIncome() * 600, power() * 50);
   const day = streakNext(), d = streakDust(day);
-  G.streak = day; G.lastDaily = Date.now(); G.dust += d; gain(bonus);
+  G.streak = day; G.lastDaily = Date.now(); G.dust += d; gain(bonus); gainXP(XP_DAILY); snd("claim");
   toast(`🎁 День ${day} подряд: +${d} ✨ и +${fmt(bonus)} 💎`); haptic("medium"); update();
 };
 $("invite").onclick = () => {
@@ -772,27 +1305,64 @@ $("skins").addEventListener("click", e => {
   const el = e.target.closest("[data-skin]"); if (!el) return;
   const k = SKINS.find(s => s.id === el.dataset.skin);
   if (!G.skins.includes(k.id)) {
+    if (k.src !== "shop") { snd("nope"); return toast(`🔒 ${k.how}`); }
     if (G.dust < k.price) return say("Не хватает звёздной пыли ✨");
-    G.dust -= k.price; G.skins.push(k.id); toast(`🪐 Новый скин: ${k.name}!`);
+    G.dust -= k.price; G.skins.push(k.id); toast(`🪐 Новый скин: ${k.name}!`); snd("claim");
   }
-  G.skin = k.id; haptic("medium"); update();
+  G.skin = k.id; haptic("medium"); toast(`${k.name}: ${k.txt}`); update();
 });
-$("packs").addEventListener("click", e => {
-  const b = e.target.closest("[data-pack]"); if (!b) return;
-  const p = PACKS.find(x => x.id === b.dataset.pack);
+function applyPurchase(p) {
+  if (p.kind === "pass") { ensureSeason(); G.pass = true; toast("🎟 Сезонный пропуск активирован! Забирай награды во вкладке «Награды»"); }
+  else if (p.kind === "starter") {
+    G.starter = true; G.dust += p.dust; if (!G.skins.includes("comet")) G.skins.push("comet");
+    G.boostUntil = Math.max(G.boostUntil, Date.now()) + 24 * 3600e3;
+    toast(`🚀 Стартовый набор: +${fmt(p.dust)} ✨, скин «Комета» и ускорение на 24 часа!`);
+  } else { G.dust += p.dust; toast(`🎉 +${fmt(p.dust)} ✨ звёздной пыли!`); }
+  snd("win"); update();
+  try { tg.HapticFeedback.notificationOccurred("success"); } catch (err) {}
+}
+function buyPack(p) {
+  if (!p) return;
   if (!inTG || !tg.openInvoice) return say("Покупки работают только внутри Telegram");
   tg.openInvoice(p.link, status => {
-    if (status === "paid") {
-      G.dust += p.dust; update();
-      try { tg.HapticFeedback.notificationOccurred("success"); } catch (err) {}
-      toast(`🎉 +${fmt(p.dust)} ✨ звёздной пыли!`);
-    } else if (status === "failed") say("Оплата не прошла. Магазин может быть временно закрыт — попробуй позже.");
+    if (status === "paid") applyPurchase(p);
+    else if (status === "failed") say("Оплата не прошла. Магазин может быть временно закрыт — попробуй позже.");
   });
+}
+document.addEventListener("click", e => {          // кнопки покупок за звёзды (набор, стартовый, пропуск)
+  const b = e.target.closest("[data-pack]"); if (b) buyPack(PACKS.find(x => x.id === b.dataset.pack));
+});
+
+$("rwMode").addEventListener("click", e => {
+  const m = e.target.dataset.rw; if (!m) return;
+  rwMode = m; buildRewards(); if (m === "top") lbSync(true).then(buildRewards);
+});
+$("rwBody").addEventListener("click", e => {
+  const c = e.target.closest("[data-claim]"), a = e.target.closest("[data-ach]"), x = e.target.closest("[data-act]");
+  if (c) { const [tr, L] = c.dataset.claim.split(":"); if (claimSeason(tr, Number(L))) { snd("claim"); haptic("medium"); toast("🎁 Награда получена: " + rewardLabel(tr === "f" ? rewardFree(+L) : rewardPaid(+L))); update(); } }
+  else if (a) { claimAch(ACH.find(q => q.id === a.dataset.ach)); update(); }
+  else if (x) {
+    if (x.dataset.act === "buypass") buyPack(packOf("pass"));
+    else if (x.dataset.act === "buylevel") {
+      if (G.dust < LEVEL_PRICE || seasonLevel() >= LEVELS) return;
+      ask(`Купить +1 сезонный уровень за ${LEVEL_PRICE} ✨?`, ok => { if (ok && G.dust >= LEVEL_PRICE) { G.dust -= LEVEL_PRICE; gainXP(XP_LEVEL - (G.xp % XP_LEVEL)); update(); } });
+    } else if (x.dataset.act === "claimall") {
+      let n = 0; for (let L = 1; L <= LEVELS; L++) { if (claimSeason("f", L)) n++; if (claimSeason("p", L)) n++; }
+      if (n) { snd("up"); toast(`🎁 Получено наград: ${n}`); update(); }
+    }
+  }
+});
+$("tab-shop").addEventListener("click", e => {
+  if (e.target.closest("#openWheel")) openWheel();
+  const sw = e.target.closest("[data-sw]");
+  if (sw) { G[sw.dataset.sw] = !G[sw.dataset.sw]; if (sw.dataset.sw === "sound") snd("claim"); if (sw.dataset.sw === "board") lbSync(true); update(); }
+  if (e.target.closest("#openChannel")) { try { tg.openTelegramLink(CHANNEL_URL); } catch (err) { window.open(CHANNEL_URL, "_blank"); } }
 });
 
 function showTab(name) {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
-  for (const t of ["mine", "up", "planets", "shop"]) $("tab-" + t).hidden = t !== name;
+  for (const t of ["mine", "up", "planets", "rewards", "shop"]) $("tab-" + t).hidden = t !== name;
+  if (name === "rewards") { buildRewards(); if (rwMode === "top") lbSync(true).then(buildRewards); }
   $("tab-" + name).parentElement.scrollTop = 0;
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -852,16 +1422,23 @@ load().then(() => {
     G.dust += d; G.gifts.push(gift); G.gifts = G.gifts.slice(-300);
     setTimeout(() => toast(gift[0] === "i" ? `👥 Друг пришёл! +${d} ✨` : `🎉 Подарок новичку: +${d} ✨`), 2800);
   }
-  ensureTasks();
+  ensureTasks(); ensureSeason();
+  G.nextEvent = Math.max(G.nextEvent, Date.now() + 20e3 + Math.random() * 30e3);
   const got = collect();
-  build(); save();
+  checkAch(); build(); save(); lbSync(true);
   if (got >= 1) toast(`🤖 Пока тебя не было, дроны добыли ${fmt(got)} 💎`);
   let wasBoosted = boosted();
   setInterval(() => {
-    collect();
+    collect(); tickEvents(); tickComet();
     if (wasBoosted !== boosted()) { wasBoosted = boosted(); build(); }
     render();
   }, 200);
+  setInterval(() => {                       // раз в секунду: достижения и вкладки с наградами
+    ensureSeason(); checkAch();
+    if (!$("tab-rewards").hidden) buildRewards();
+    if (!$("tab-shop").hidden) buildShop();
+  }, 1000);
+  setInterval(() => { if (rwMode === "top" && !$("tab-rewards").hidden) lbSync().then(buildRewards); else lbSync(); }, 30e3);
   setInterval(save, 5000);
   document.addEventListener("visibilitychange", () => { collect(); save(); });
 });
