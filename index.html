@@ -414,7 +414,8 @@ const packOf = kind => PACKS.find(p => p.kind === kind);
 
 // ---- ссылки (впиши свои, когда они появятся) ----
 const LB_URL = "https://spacemine-top.peniok7788.workers.dev";        // адрес рейтинга (Cloudflare Worker), пока пусто — рейтинг «скоро»
-const CHANNEL_URL = "";   // ссылка на канал игры, например https://t.me/mine_news
+const CHANNEL_URL = "";   // ссылка на канал с новостями, например https://t.me/mine_news (пусто — кнопки нет)
+const CHAT_URL = "https://t.me/+DWwEI-9tFtk3MTBi";   // чат игроков
 
 // ---- сезонный пропуск: 30 уровней, сезон длится 30 дней ----
 const SEASON_START = Date.UTC(2026, 11, 6), SEASON_LEN = 30 * 864e5;
@@ -1085,7 +1086,7 @@ function buildShop() {
       <button class="btn ${freeSpin() ? "gift" : "dustb"}" id="openWheel">${freeSpin() ? "Крутить" : "✨ " + WHEEL_EXTRA}</button></div>`);
   setHTML($("settings"), `<div class="row-sw"><span>🔊 Звуки</span><button class="sw ${G.sound ? "on" : ""}" data-sw="sound"></button></div>` +
     (LB_URL ? `<div class="row-sw"><span>📊 Показывать моё имя в рейтинге</span><button class="sw ${G.board ? "on" : ""}" data-sw="board"></button></div>` : "") +
-    (CHANNEL_URL ? `<div class="btns"><button class="btn sm" id="openChannel">📣 Наш канал: новости и конкурсы</button></div>` : ""));
+    ((CHANNEL_URL || CHAT_URL) ? `<div class="btns">${CHANNEL_URL ? `<button class="btn sm" data-link="${CHANNEL_URL}">📣 Канал: новости и конкурсы</button>` : ""}${CHAT_URL ? `<button class="btn sm" data-link="${CHAT_URL}">💬 Чат игроков</button>` : ""}</div>` : ""));
   const maxed = G.offline >= OFFLINE_MAX;
   $("buyBoost").textContent = "✨ " + BOOST_PRICE;
   $("offDesc").textContent = `Дроны копают без тебя: ${G.offline} ч` + (maxed ? " (максимум)" : ` → ${G.offline + OFFLINE_STEP} ч`);
@@ -1356,7 +1357,8 @@ $("tab-shop").addEventListener("click", e => {
   if (e.target.closest("#openWheel")) openWheel();
   const sw = e.target.closest("[data-sw]");
   if (sw) { G[sw.dataset.sw] = !G[sw.dataset.sw]; if (sw.dataset.sw === "sound") snd("claim"); if (sw.dataset.sw === "board") lbSync(true); update(); }
-  if (e.target.closest("#openChannel")) { try { tg.openTelegramLink(CHANNEL_URL); } catch (err) { window.open(CHANNEL_URL, "_blank"); } }
+  const lk = e.target.closest("[data-link]");
+  if (lk) { const u = lk.dataset.link; try { tg.openTelegramLink(u); } catch (err) { window.open(u, "_blank"); } }
 });
 
 function showTab(name) {
